@@ -131,7 +131,9 @@ Sentinel is started from its own repo, never from Tributary's compose.
 | 9000, 9001 | minio | Tributary Prometheus on **9091** |
 
 Suggested Tributary ports: Kafka 9092 (host 29092 if needed), Schema Registry 8081, Redis 6379, Grafana 3001,
-Airflow 8080, Toxiproxy 8474, generator control API 8100, service metrics 8101–8109.
+Airflow 8080, Toxiproxy 8474, generator control API 8100, service metrics 8101–8109. Tributary's model service
+listens on 8000 inside the compose network and is published on the host as **127.0.0.1:8010** (C1), so it never
+clashes with Sentinel's 8000.
 
 ---
 
@@ -183,3 +185,9 @@ it as a request.
 - 2026-12-07: Tributary made standalone; this document is now the model-service contract, with Sentinel optional.
 - 2026-12-07 (C0): corrected `step`: Sentinel enforces only `>= 1`, not 1..743. The upper bound is Tributary's
   validator rule.
+- 2026-12-07 (C1): Tributary's model service implements §1–2. `tests/contract/` checks it in-process and, with
+  `TRIBUTARY_CONTRACT_URL`, against a live server (`make contract-live` targets 127.0.0.1:8010).
+  `GET /v1/model` returns Tributary's own metadata fields (`model_name`, `model_version`, `model_run_id`,
+  `threshold`, plus `backend`, `features`, `trained_rows`, `test_pr_auc`). Sentinel's exact metadata fields were
+  not recorded in this document, so the contract tests only rely on `model_name`, `model_version` and
+  `threshold`.

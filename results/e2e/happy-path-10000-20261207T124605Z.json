@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "command": "scripts/happy_path.py --count 10000 --rate 200",
+  "measured_at": "20261207T124605Z",
+  "count": 10000,
+  "target_rate_per_s": 200.0,
+  "seed": 1796647505,
+  "produced": 10000,
+  "unique_ids": 10000,
+  "stored": 10000,
+  "labelled": 10000,
+  "fraud_labels_sent": 520,
+  "events_by_source": {
+    "base": 9480,
+    "paysim_drain": 370,
+    "velocity_spike": 49,
+    "card_testing": 75,
+    "ato_drain": 26
+  },
+  "decisions": {
+    "FRAUD": 500,
+    "LEGITIMATE": 9500
+  },
+  "model_features_scoredby": [
+    "hgb-5aa3b5f06f50 / stub-c1 / model"
+  ],
+  "produce_seconds": 50.85,
+  "achieved_produce_rate_per_s": 196.7,
+  "seconds_until_all_stored": 57.29,
+  "latency_produced_to_scored_ms": {
+    "p50": 844.0,
+    "p95": 4789.1,
+    "p99": 5848.0
+  },
+  "latency_produced_to_stored_ms": {
+    "p50": 1063.3,
+    "p95": 5306.7,
+    "p99": 6262.3
+  },
+  "notes": "Latency uses produced_at (generator wall clock) and scored_at/stored_at (container clocks) on one machine. C1 happy path: features are a stub; no faults injected.",
+  "hardware": {
+    "cpu_model": "AMD Ryzen 5 7530U with Radeon Graphics",
+    "logical_cpus_visible": 4,
+    "kernel": "6.6.114.1-microsoft-standard-WSL2"
+  }
+}

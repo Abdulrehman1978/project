@@ -1,8 +1,10 @@
 # Tributary — Event-Driven Fraud Streaming Pipeline
 
-> **Status: Phase C0 (foundations).** The infrastructure, tooling and design decisions are in place. The
-> pipeline stages, model service and fault-injection suite are built in phases C1–C6. No performance numbers
-> exist yet, and none are claimed.
+> **Status: Phase C1 (happy path).** Generated transactions flow end to end through Kafka, the built-in model
+> service and Postgres: 10,000 of 10,000 were stored once each and labelled
+> (`results/e2e/happy-path-10000-20261207T124832Z.json`). Per-account features are still a **stub** (C3), and
+> the reliability features (DLQ, retries, dedup, circuit breaker) come in C2–C3. See
+> [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md). No load-test numbers are claimed yet (C6).
 
 A standalone Kafka pipeline that streams PaySim transactions, adds per-account features in Redis, scores them
 through a pluggable model service, and proves with an automated fault-injection suite that it survives
@@ -26,13 +28,22 @@ Prerequisites: WSL2 (Ubuntu) or Linux, Docker Desktop with WSL integration, `mak
 ```bash
 cp .env.example .env     # then set TRIBUTARY_POSTGRES_PASSWORD
 make doctor              # checks tools, Docker, RAM, ports, and that Sentinel's kind cluster is not running
-make up                  # starts the core profile (Kafka, Schema Registry, Redis, Postgres) and waits for health
-make lint test           # ruff + mypy (strict) + unit tests with an 80% coverage gate
-make mem                 # measures container memory into results/resources/
+make up                  # builds the image, starts the core profile, waits until every service is healthy
+make e2e                 # 1,000 generated events -> Postgres, asserts 1,000 rows and 1,000 labels
 make down                # stops everything, keeps data (make clean deletes volumes, and asks first)
 ```
 
-`make help` lists every target.
+More: `make lint test` (ruff, strict mypy, unit and contract tests), `make happy-path COUNT=10000` (writes
+`results/e2e/`), `make contract-live` (contract tests against the running model service), `make mem` (memory into
+`results/resources/`), `make train-model` (rebuild `models/`). `make help` lists every target.
+
+Drive live traffic through the generator's control API:
+
+```bash
+curl -X POST localhost:8100/control -H 'content-type: application/json' -d '{"rate": 50}'
+curl localhost:8100/status
+docker compose exec postgres psql -U tributary -c 'select decision, count(*) from transactions group by 1'
+```
 
 ## Resource rules
 - The Tributary core must stay under **3 GB RAM** (measured, see `results/resources/`).
@@ -42,9 +53,12 @@ make down                # stops everything, keeps data (make clean deletes volu
 
 ## Project layout
 ```
-src/tributary/     Python package (common/ settings + resource measurement; stages arrive in C1+)
-tests/unit/        unit tests
-scripts/           doctor, make-up guard, memory measurement
+src/tributary/     common/ (settings, Kafka helpers, stage loop), generator/, validator/, enricher/,
+                   scorer/ + scoring/, sink/, labels/, model_service/, db/ (tables + Alembic), cli.py
+schemas/           Avro schemas (transaction, label, enriched, scored)
+models/            trained baseline model + model_card.json (make train-model)
+tests/             unit/, contract/ (model API), e2e/ (needs the running stack)
+scripts/           doctor, make-up guard, memory measurement, happy-path run
 docs/              design, ADRs, versions, limitations, model API contract, learning notes
 results/           raw evidence only (every number in the docs comes from here)
 ```

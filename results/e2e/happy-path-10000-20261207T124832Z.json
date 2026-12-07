@@ -1,0 +1,147 @@
+{
+  "passed": true,
+  "command": "scripts/happy_path.py --count 10000 --rate 200",
+  "measured_at": "20261207T124832Z",
+  "count": 10000,
+  "target_rate_per_s": 200.0,
+  "seed": 1796647648,
+  "produced": 10000,
+  "unique_ids": 10000,
+  "stored": 10000,
+  "labelled": 10000,
+  "fraud_labels_sent": 430,
+  "events_by_source": {
+    "base": 9570,
+    "paysim_drain": 346,
+    "ato_drain": 27,
+    "velocity_spike": 26,
+    "card_testing": 31
+  },
+  "decisions": {
+    "FRAUD": 423,
+    "LEGITIMATE": 9577
+  },
+  "model_features_scoredby": [
+    "hgb-5aa3b5f06f50 / stub-c1 / model"
+  ],
+  "produce_seconds": 50.0,
+  "achieved_produce_rate_per_s": 200.0,
+  "seconds_until_all_stored": 60.35,
+  "latency_produced_to_scored_ms": {
+    "p50": 552.0,
+    "p95": 1554.0,
+    "p99": 2268.0
+  },
+  "latency_produced_to_stored_ms": {
+    "p50": 733.6,
+    "p95": 2035.4,
+    "p99": 2664.0
+  },
+  "latency_by_5s_of_run": [
+    {
+      "from_s": 0,
+      "events": 863,
+      "avg_total_ms": 1020.4,
+      "max_total_ms": 1968.8,
+      "avg_produced_to_enriched_ms": 379.7,
+      "avg_enriched_to_scored_ms": 265.6,
+      "avg_scored_to_stored_ms": 375.2
+    },
+    {
+      "from_s": 5,
+      "events": 1025,
+      "avg_total_ms": 1381.8,
+      "max_total_ms": 3427.0,
+      "avg_produced_to_enriched_ms": 575.9,
+      "avg_enriched_to_scored_ms": 527.0,
+      "avg_scored_to_stored_ms": 279.0
+    },
+    {
+      "from_s": 10,
+      "events": 1000,
+      "avg_total_ms": 1173.2,
+      "max_total_ms": 2272.0,
+      "avg_produced_to_enriched_ms": 390.3,
+      "avg_enriched_to_scored_ms": 521.2,
+      "avg_scored_to_stored_ms": 261.8
+    },
+    {
+      "from_s": 15,
+      "events": 1000,
+      "avg_total_ms": 551.8,
+      "max_total_ms": 821.9,
+      "avg_produced_to_enriched_ms": 227.9,
+      "avg_enriched_to_scored_ms": 186.7,
+      "avg_scored_to_stored_ms": 137.3
+    },
+    {
+      "from_s": 20,
+      "events": 1000,
+      "avg_total_ms": 624.5,
+      "max_total_ms": 1170.2,
+      "avg_produced_to_enriched_ms": 253.6,
+      "avg_enriched_to_scored_ms": 250.3,
+      "avg_scored_to_stored_ms": 120.6
+    },
+    {
+      "from_s": 25,
+      "events": 1000,
+      "avg_total_ms": 627.7,
+      "max_total_ms": 1198.7,
+      "avg_produced_to_enriched_ms": 299.2,
+      "avg_enriched_to_scored_ms": 193.3,
+      "avg_scored_to_stored_ms": 135.1
+    },
+    {
+      "from_s": 30,
+      "events": 884,
+      "avg_total_ms": 887.0,
+      "max_total_ms": 1689.4,
+      "avg_produced_to_enriched_ms": 398.0,
+      "avg_enriched_to_scored_ms": 345.8,
+      "avg_scored_to_stored_ms": 143.1
+    },
+    {
+      "from_s": 35,
+      "events": 1000,
+      "avg_total_ms": 695.8,
+      "max_total_ms": 986.2,
+      "avg_produced_to_enriched_ms": 325.6,
+      "avg_enriched_to_scored_ms": 205.8,
+      "avg_scored_to_stored_ms": 164.4
+    },
+    {
+      "from_s": 40,
+      "events": 1000,
+      "avg_total_ms": 924.5,
+      "max_total_ms": 1907.8,
+      "avg_produced_to_enriched_ms": 438.5,
+      "avg_enriched_to_scored_ms": 263.1,
+      "avg_scored_to_stored_ms": 222.9
+    },
+    {
+      "from_s": 45,
+      "events": 991,
+      "avg_total_ms": 935.4,
+      "max_total_ms": 2592.4,
+      "avg_produced_to_enriched_ms": 297.1,
+      "avg_enriched_to_scored_ms": 188.6,
+      "avg_scored_to_stored_ms": 449.6
+    },
+    {
+      "from_s": 50,
+      "events": 237,
+      "avg_total_ms": 1812.5,
+      "max_total_ms": 2412.4,
+      "avg_produced_to_enriched_ms": 423.3,
+      "avg_enriched_to_scored_ms": 292.0,
+      "avg_scored_to_stored_ms": 1097.3
+    }
+  ],
+  "notes": "Latency uses produced_at (generator wall clock) and scored_at/stored_at (container clocks) on one machine. C1 happy path: features are a stub; no faults injected.",
+  "hardware": {
+    "cpu_model": "AMD Ryzen 5 7530U with Radeon Graphics",
+    "logical_cpus_visible": 4,
+    "kernel": "6.6.114.1-microsoft-standard-WSL2"
+  }
+}

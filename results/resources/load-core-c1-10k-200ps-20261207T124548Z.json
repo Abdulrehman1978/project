@@ -1,0 +1,215 @@
+{
+  "label": "load-core-c1-10k-200ps",
+  "measured_at": "20261207T124548Z",
+  "command": "scripts/measure_memory.py --label load-core-c1-10k-200ps --samples 6 --interval 8",
+  "git_commit": "5df16a8cb55ebb1b166d7d224aa3e31344a18087",
+  "git_dirty": true,
+  "sample_interval_seconds": 8.0,
+  "hardware": {
+    "cpu_model": "AMD Ryzen 5 7530U with Radeon Graphics",
+    "logical_cpus_visible": 4,
+    "os_mem_total_mib": 9947.1,
+    "kernel": "6.6.114.1-microsoft-standard-WSL2",
+    "docker_server_version": "29.9.3",
+    "docker_vm_mem_total_bytes": "10430316544",
+    "docker_vm_cpus": "4"
+  },
+  "images": {
+    "tributary-enricher": "tributary:dev",
+    "tributary-generator": "tributary:dev",
+    "tributary-kafka": "apache/kafka:4.4.0",
+    "tributary-label-sink": "tributary:dev",
+    "tributary-model-service": "tributary:dev",
+    "tributary-postgres": "postgres:16.16-alpine",
+    "tributary-redis": "redis:7.4.12-alpine",
+    "tributary-schema-registry": "confluentinc/cp-schema-registry:8.4.1",
+    "tributary-scorer": "tributary:dev",
+    "tributary-sink": "tributary:dev",
+    "tributary-validator": "tributary:dev"
+  },
+  "summary": {
+    "containers": {
+      "tributary-enricher": {
+        "mem_mean_mib": 52.5,
+        "mem_max_mib": 53.4,
+        "limit_mib": 192.0,
+        "cpu_mean_percent": 9.77,
+        "samples": 6
+      },
+      "tributary-generator": {
+        "mem_mean_mib": 56.1,
+        "mem_max_mib": 56.1,
+        "limit_mib": 192.0,
+        "cpu_mean_percent": 6.27,
+        "samples": 6
+      },
+      "tributary-kafka": {
+        "mem_mean_mib": 537.4,
+        "mem_max_mib": 618.4,
+        "limit_mib": 1024.0,
+        "cpu_mean_percent": 116.11,
+        "samples": 6
+      },
+      "tributary-label-sink": {
+        "mem_mean_mib": 59.5,
+        "mem_max_mib": 60.0,
+        "limit_mib": 192.0,
+        "cpu_mean_percent": 3.59,
+        "samples": 6
+      },
+      "tributary-model-service": {
+        "mem_mean_mib": 148.0,
+        "mem_max_mib": 156.0,
+        "limit_mib": 384.0,
+        "cpu_mean_percent": 16.11,
+        "samples": 6
+      },
+      "tributary-postgres": {
+        "mem_mean_mib": 41.4,
+        "mem_max_mib": 45.6,
+        "limit_mib": 512.0,
+        "cpu_mean_percent": 11.75,
+        "samples": 6
+      },
+      "tributary-redis": {
+        "mem_mean_mib": 8.5,
+        "mem_max_mib": 8.7,
+        "limit_mib": 256.0,
+        "cpu_mean_percent": 0.52,
+        "samples": 6
+      },
+      "tributary-schema-registry": {
+        "mem_mean_mib": 291.6,
+        "mem_max_mib": 294.4,
+        "limit_mib": 512.0,
+        "cpu_mean_percent": 6.56,
+        "samples": 6
+      },
+      "tributary-scorer": {
+        "mem_mean_mib": 57.5,
+        "mem_max_mib": 58.0,
+        "limit_mib": 192.0,
+        "cpu_mean_percent": 4.23,
+        "samples": 6
+      },
+      "tributary-sink": {
+        "mem_mean_mib": 63.8,
+        "mem_max_mib": 68.0,
+        "limit_mib": 192.0,
+        "cpu_mean_percent": 5.02,
+        "samples": 6
+      },
+      "tributary-validator": {
+        "mem_mean_mib": 51.9,
+        "mem_max_mib": 52.4,
+        "limit_mib": 192.0,
+        "cpu_mean_percent": 4.04,
+        "samples": 6
+      }
+    },
+    "total_mem_mean_mib": 1368.3,
+    "total_mem_max_mib": 1457.9,
+    "total_limit_mib": 3840.0,
+    "budget_mib": 2861.0,
+    "within_budget": true,
+    "rounds": 6
+  },
+  "raw": [
+    {
+      "taken_at": "2026-12-07T12:44:54.137253+00:00",
+      "lines": [
+        "{\"BlockIO\":\"844kB / 0B\",\"CPUPerc\":\"0.22%\",\"Container\":\"ec1cdaddacbfa4169ba95f12b4ca6c96951c3af19ffebfc3382e61f65fed4a4b\",\"ID\":\"ec1cdaddacbf\",\"MemPerc\":\"29.46%\",\"MemUsage\":\"56.57MiB / 192MiB\",\"Name\":\"tributary-scorer\",\"NetIO\":\"23.1kB / 17.7kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.22%\",\"Container\":\"6aa9a0f3329f6a968ac73d35d594f70f697a0e0a89d3ef2663656ed082424bb5\",\"ID\":\"6aa9a0f3329f\",\"MemPerc\":\"26.35%\",\"MemUsage\":\"50.59MiB / 192MiB\",\"Name\":\"tributary-enricher\",\"NetIO\":\"24.4kB / 18.8kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.20%\",\"Container\":\"743b5cc908a24f3acbd7dc953e2db3a87bf6ce86c6d3179b421e9f2c869556ec\",\"ID\":\"743b5cc908a2\",\"MemPerc\":\"30.45%\",\"MemUsage\":\"58.47MiB / 192MiB\",\"Name\":\"tributary-label-sink\",\"NetIO\":\"16.6kB / 12.7kB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"299kB / 0B\",\"CPUPerc\":\"0.20%\",\"Container\":\"2946553ebd821422bdd2bb40e814118ebb08beca1fcb00a324c71b87acfc45af\",\"ID\":\"2946553ebd82\",\"MemPerc\":\"26.52%\",\"MemUsage\":\"50.91MiB / 192MiB\",\"Name\":\"tributary-validator\",\"NetIO\":\"29.5kB / 23.1kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.22%\",\"Container\":\"8ef4819e36e33e1457a351123db41e3a8b7c8031b1adc647cc45f3401f7518c7\",\"ID\":\"8ef4819e36e3\",\"MemPerc\":\"30.41%\",\"MemUsage\":\"58.38MiB / 192MiB\",\"Name\":\"tributary-sink\",\"NetIO\":\"23.8kB / 18.5kB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.24%\",\"Container\":\"f45a7f2e8eec26bfd4d03453c8a526c437c0e0909cea321a71783c2aea404ef4\",\"ID\":\"f45a7f2e8eec\",\"MemPerc\":\"29.22%\",\"MemUsage\":\"56.09MiB / 192MiB\",\"Name\":\"tributary-generator\",\"NetIO\":\"4.23kB / 1.34kB\",\"PIDs\":\"10\"}",
+        "{\"BlockIO\":\"39.3MB / 0B\",\"CPUPerc\":\"0.17%\",\"Container\":\"738047e03a3c214a99f95260abe8a57e5debae0f338aeb0ac978f5c5c367aa40\",\"ID\":\"738047e03a3c\",\"MemPerc\":\"38.00%\",\"MemUsage\":\"145.9MiB / 384MiB\",\"Name\":\"tributary-model-service\",\"NetIO\":\"2.97kB / 1.15kB\",\"PIDs\":\"12\"}",
+        "{\"BlockIO\":\"139MB / 8.78MB\",\"CPUPerc\":\"1.11%\",\"Container\":\"730a44c0b30de5c96749be975f288c2b9c87d2ae709e2d6cabab4e07803b1419\",\"ID\":\"730a44c0b30d\",\"MemPerc\":\"56.10%\",\"MemUsage\":\"287.2MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"320kB / 264kB\",\"PIDs\":\"37\"}",
+        "{\"BlockIO\":\"33.2MB / 2.99MB\",\"CPUPerc\":\"0.00%\",\"Container\":\"3fb060ba5895d8a30ef72e20e7275dc5e024fef566dee9bfd93473fcbbb89381\",\"ID\":\"3fb060ba5895\",\"MemPerc\":\"7.10%\",\"MemUsage\":\"36.35MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"1.19MB / 109kB\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"11.6MB / 0B\",\"CPUPerc\":\"0.56%\",\"Container\":\"944c31a8475f5d4631e99e77fad308b90283607753827b9f56ff083e673f6883\",\"ID\":\"944c31a8475f\",\"MemPerc\":\"3.30%\",\"MemUsage\":\"8.441MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"6.18kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"184MB / 29.4MB\",\"CPUPerc\":\"13.07%\",\"Container\":\"4fb3403381987a67ea7bfe41ba820c994ec7bd8e5cd363fb3a9e952fac5e626d\",\"ID\":\"4fb340338198\",\"MemPerc\":\"49.15%\",\"MemUsage\":\"503.3MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"2.73MB / 3.05MB\",\"PIDs\":\"110\"}"
+      ]
+    },
+    {
+      "taken_at": "2026-12-07T12:45:05.105721+00:00",
+      "lines": [
+        "{\"BlockIO\":\"844kB / 0B\",\"CPUPerc\":\"0.21%\",\"Container\":\"ec1cdaddacbfa4169ba95f12b4ca6c96951c3af19ffebfc3382e61f65fed4a4b\",\"ID\":\"ec1cdaddacbf\",\"MemPerc\":\"29.46%\",\"MemUsage\":\"56.57MiB / 192MiB\",\"Name\":\"tributary-scorer\",\"NetIO\":\"30.8kB / 24.6kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"20.48%\",\"Container\":\"6aa9a0f3329f6a968ac73d35d594f70f697a0e0a89d3ef2663656ed082424bb5\",\"ID\":\"6aa9a0f3329f\",\"MemPerc\":\"26.35%\",\"MemUsage\":\"50.59MiB / 192MiB\",\"Name\":\"tributary-enricher\",\"NetIO\":\"33.1kB / 26.6kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.15%\",\"Container\":\"743b5cc908a24f3acbd7dc953e2db3a87bf6ce86c6d3179b421e9f2c869556ec\",\"ID\":\"743b5cc908a2\",\"MemPerc\":\"30.46%\",\"MemUsage\":\"58.48MiB / 192MiB\",\"Name\":\"tributary-label-sink\",\"NetIO\":\"22.2kB / 17.8kB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"299kB / 0B\",\"CPUPerc\":\"0.23%\",\"Container\":\"2946553ebd821422bdd2bb40e814118ebb08beca1fcb00a324c71b87acfc45af\",\"ID\":\"2946553ebd82\",\"MemPerc\":\"26.52%\",\"MemUsage\":\"50.91MiB / 192MiB\",\"Name\":\"tributary-validator\",\"NetIO\":\"37.7kB / 30.6kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.20%\",\"Container\":\"8ef4819e36e33e1457a351123db41e3a8b7c8031b1adc647cc45f3401f7518c7\",\"ID\":\"8ef4819e36e3\",\"MemPerc\":\"30.41%\",\"MemUsage\":\"58.38MiB / 192MiB\",\"Name\":\"tributary-sink\",\"NetIO\":\"31.9kB / 25.7kB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.20%\",\"Container\":\"f45a7f2e8eec26bfd4d03453c8a526c437c0e0909cea321a71783c2aea404ef4\",\"ID\":\"f45a7f2e8eec\",\"MemPerc\":\"29.22%\",\"MemUsage\":\"56.1MiB / 192MiB\",\"Name\":\"tributary-generator\",\"NetIO\":\"4.23kB / 1.34kB\",\"PIDs\":\"10\"}",
+        "{\"BlockIO\":\"39.3MB / 0B\",\"CPUPerc\":\"0.17%\",\"Container\":\"738047e03a3c214a99f95260abe8a57e5debae0f338aeb0ac978f5c5c367aa40\",\"ID\":\"738047e03a3c\",\"MemPerc\":\"38.00%\",\"MemUsage\":\"145.9MiB / 384MiB\",\"Name\":\"tributary-model-service\",\"NetIO\":\"2.97kB / 1.15kB\",\"PIDs\":\"12\"}",
+        "{\"BlockIO\":\"139MB / 8.79MB\",\"CPUPerc\":\"35.97%\",\"Container\":\"730a44c0b30de5c96749be975f288c2b9c87d2ae709e2d6cabab4e07803b1419\",\"ID\":\"730a44c0b30d\",\"MemPerc\":\"56.32%\",\"MemUsage\":\"288.4MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"324kB / 267kB\",\"PIDs\":\"37\"}",
+        "{\"BlockIO\":\"33.2MB / 2.99MB\",\"CPUPerc\":\"0.00%\",\"Container\":\"3fb060ba5895d8a30ef72e20e7275dc5e024fef566dee9bfd93473fcbbb89381\",\"ID\":\"3fb060ba5895\",\"MemPerc\":\"7.10%\",\"MemUsage\":\"36.35MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"1.19MB / 109kB\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"11.6MB / 0B\",\"CPUPerc\":\"0.49%\",\"Container\":\"944c31a8475f5d4631e99e77fad308b90283607753827b9f56ff083e673f6883\",\"ID\":\"944c31a8475f\",\"MemPerc\":\"3.40%\",\"MemUsage\":\"8.699MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"6.18kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"184MB / 29.5MB\",\"CPUPerc\":\"27.75%\",\"Container\":\"4fb3403381987a67ea7bfe41ba820c994ec7bd8e5cd363fb3a9e952fac5e626d\",\"ID\":\"4fb340338198\",\"MemPerc\":\"49.23%\",\"MemUsage\":\"504.1MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"2.76MB / 3.08MB\",\"PIDs\":\"110\"}"
+      ]
+    },
+    {
+      "taken_at": "2026-12-07T12:45:16.711592+00:00",
+      "lines": [
+        "{\"BlockIO\":\"844kB / 0B\",\"CPUPerc\":\"7.75%\",\"Container\":\"ec1cdaddacbfa4169ba95f12b4ca6c96951c3af19ffebfc3382e61f65fed4a4b\",\"ID\":\"ec1cdaddacbf\",\"MemPerc\":\"30.08%\",\"MemUsage\":\"57.75MiB / 192MiB\",\"Name\":\"tributary-scorer\",\"NetIO\":\"604kB / 422kB\",\"PIDs\":\"9\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"7.03%\",\"Container\":\"6aa9a0f3329f6a968ac73d35d594f70f697a0e0a89d3ef2663656ed082424bb5\",\"ID\":\"6aa9a0f3329f\",\"MemPerc\":\"27.79%\",\"MemUsage\":\"53.36MiB / 192MiB\",\"Name\":\"tributary-enricher\",\"NetIO\":\"300kB / 299kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"9.03%\",\"Container\":\"743b5cc908a24f3acbd7dc953e2db3a87bf6ce86c6d3179b421e9f2c869556ec\",\"ID\":\"743b5cc908a2\",\"MemPerc\":\"31.24%\",\"MemUsage\":\"59.99MiB / 192MiB\",\"Name\":\"tributary-label-sink\",\"NetIO\":\"111kB / 114kB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"299kB / 0B\",\"CPUPerc\":\"7.26%\",\"Container\":\"2946553ebd821422bdd2bb40e814118ebb08beca1fcb00a324c71b87acfc45af\",\"ID\":\"2946553ebd82\",\"MemPerc\":\"27.27%\",\"MemUsage\":\"52.36MiB / 192MiB\",\"Name\":\"tributary-validator\",\"NetIO\":\"435kB / 384kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"13.82%\",\"Container\":\"8ef4819e36e33e1457a351123db41e3a8b7c8031b1adc647cc45f3401f7518c7\",\"ID\":\"8ef4819e36e3\",\"MemPerc\":\"32.41%\",\"MemUsage\":\"62.22MiB / 192MiB\",\"Name\":\"tributary-sink\",\"NetIO\":\"303kB / 689kB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.36%\",\"Container\":\"f45a7f2e8eec26bfd4d03453c8a526c437c0e0909cea321a71783c2aea404ef4\",\"ID\":\"f45a7f2e8eec\",\"MemPerc\":\"29.22%\",\"MemUsage\":\"56.1MiB / 192MiB\",\"Name\":\"tributary-generator\",\"NetIO\":\"4.52kB / 1.34kB\",\"PIDs\":\"10\"}",
+        "{\"BlockIO\":\"39.3MB / 0B\",\"CPUPerc\":\"19.47%\",\"Container\":\"738047e03a3c214a99f95260abe8a57e5debae0f338aeb0ac978f5c5c367aa40\",\"ID\":\"738047e03a3c\",\"MemPerc\":\"38.20%\",\"MemUsage\":\"146.7MiB / 384MiB\",\"Name\":\"tributary-model-service\",\"NetIO\":\"148kB / 327kB\",\"PIDs\":\"13\"}",
+        "{\"BlockIO\":\"139MB / 8.8MB\",\"CPUPerc\":\"0.77%\",\"Container\":\"730a44c0b30de5c96749be975f288c2b9c87d2ae709e2d6cabab4e07803b1419\",\"ID\":\"730a44c0b30d\",\"MemPerc\":\"57.18%\",\"MemUsage\":\"292.8MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"346kB / 284kB\",\"PIDs\":\"37\"}",
+        "{\"BlockIO\":\"33.2MB / 3.84MB\",\"CPUPerc\":\"57.16%\",\"Container\":\"3fb060ba5895d8a30ef72e20e7275dc5e024fef566dee9bfd93473fcbbb89381\",\"ID\":\"3fb060ba5895\",\"MemPerc\":\"8.37%\",\"MemUsage\":\"42.86MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"1.95MB / 178kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"11.6MB / 0B\",\"CPUPerc\":\"0.69%\",\"Container\":\"944c31a8475f5d4631e99e77fad308b90283607753827b9f56ff083e673f6883\",\"ID\":\"944c31a8475f\",\"MemPerc\":\"3.30%\",\"MemUsage\":\"8.449MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"6.48kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"184MB / 30.2MB\",\"CPUPerc\":\"388.89%\",\"Container\":\"4fb3403381987a67ea7bfe41ba820c994ec7bd8e5cd363fb3a9e952fac5e626d\",\"ID\":\"4fb340338198\",\"MemPerc\":\"49.75%\",\"MemUsage\":\"509.4MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"4.04MB / 4.36MB\",\"PIDs\":\"114\"}"
+      ]
+    },
+    {
+      "taken_at": "2026-12-07T12:45:26.442369+00:00",
+      "lines": [
+        "{\"BlockIO\":\"844kB / 0B\",\"CPUPerc\":\"4.30%\",\"Container\":\"ec1cdaddacbfa4169ba95f12b4ca6c96951c3af19ffebfc3382e61f65fed4a4b\",\"ID\":\"ec1cdaddacbf\",\"MemPerc\":\"30.21%\",\"MemUsage\":\"58MiB / 192MiB\",\"Name\":\"tributary-scorer\",\"NetIO\":\"1.92MB / 1.45MB\",\"PIDs\":\"9\"}",
+        "{\"BlockIO\":\"147kB / 0B\",\"CPUPerc\":\"4.64%\",\"Container\":\"6aa9a0f3329f6a968ac73d35d594f70f697a0e0a89d3ef2663656ed082424bb5\",\"ID\":\"6aa9a0f3329f\",\"MemPerc\":\"27.81%\",\"MemUsage\":\"53.4MiB / 192MiB\",\"Name\":\"tributary-enricher\",\"NetIO\":\"708kB / 734kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"3.89%\",\"Container\":\"743b5cc908a24f3acbd7dc953e2db3a87bf6ce86c6d3179b421e9f2c869556ec\",\"ID\":\"743b5cc908a2\",\"MemPerc\":\"31.27%\",\"MemUsage\":\"60.04MiB / 192MiB\",\"Name\":\"tributary-label-sink\",\"NetIO\":\"536kB / 562kB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"299kB / 0B\",\"CPUPerc\":\"6.46%\",\"Container\":\"2946553ebd821422bdd2bb40e814118ebb08beca1fcb00a324c71b87acfc45af\",\"ID\":\"2946553ebd82\",\"MemPerc\":\"27.29%\",\"MemUsage\":\"52.41MiB / 192MiB\",\"Name\":\"tributary-validator\",\"NetIO\":\"1.07MB / 941kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"6.63%\",\"Container\":\"8ef4819e36e33e1457a351123db41e3a8b7c8031b1adc647cc45f3401f7518c7\",\"ID\":\"8ef4819e36e3\",\"MemPerc\":\"35.40%\",\"MemUsage\":\"67.96MiB / 192MiB\",\"Name\":\"tributary-sink\",\"NetIO\":\"1.06MB / 2.45MB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.22%\",\"Container\":\"f45a7f2e8eec26bfd4d03453c8a526c437c0e0909cea321a71783c2aea404ef4\",\"ID\":\"f45a7f2e8eec\",\"MemPerc\":\"29.22%\",\"MemUsage\":\"56.1MiB / 192MiB\",\"Name\":\"tributary-generator\",\"NetIO\":\"4.52kB / 1.34kB\",\"PIDs\":\"10\"}",
+        "{\"BlockIO\":\"39.3MB / 0B\",\"CPUPerc\":\"34.12%\",\"Container\":\"738047e03a3c214a99f95260abe8a57e5debae0f338aeb0ac978f5c5c367aa40\",\"ID\":\"738047e03a3c\",\"MemPerc\":\"38.20%\",\"MemUsage\":\"146.7MiB / 384MiB\",\"Name\":\"tributary-model-service\",\"NetIO\":\"530kB / 1.19MB\",\"PIDs\":\"13\"}",
+        "{\"BlockIO\":\"139MB / 8.8MB\",\"CPUPerc\":\"0.46%\",\"Container\":\"730a44c0b30de5c96749be975f288c2b9c87d2ae709e2d6cabab4e07803b1419\",\"ID\":\"730a44c0b30d\",\"MemPerc\":\"57.27%\",\"MemUsage\":\"293.2MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"349kB / 287kB\",\"PIDs\":\"37\"}",
+        "{\"BlockIO\":\"33.2MB / 6.33MB\",\"CPUPerc\":\"5.15%\",\"Container\":\"3fb060ba5895d8a30ef72e20e7275dc5e024fef566dee9bfd93473fcbbb89381\",\"ID\":\"3fb060ba5895\",\"MemPerc\":\"8.44%\",\"MemUsage\":\"43.23MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"3.96MB / 395kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"11.6MB / 0B\",\"CPUPerc\":\"0.47%\",\"Container\":\"944c31a8475f5d4631e99e77fad308b90283607753827b9f56ff083e673f6883\",\"ID\":\"944c31a8475f\",\"MemPerc\":\"3.30%\",\"MemUsage\":\"8.449MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"6.48kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"186MB / 32.9MB\",\"CPUPerc\":\"127.04%\",\"Container\":\"4fb3403381987a67ea7bfe41ba820c994ec7bd8e5cd363fb3a9e952fac5e626d\",\"ID\":\"4fb340338198\",\"MemPerc\":\"60.39%\",\"MemUsage\":\"618.4MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"6.47MB / 6.94MB\",\"PIDs\":\"132\"}"
+      ]
+    },
+    {
+      "taken_at": "2026-12-07T12:45:36.864664+00:00",
+      "lines": [
+        "{\"BlockIO\":\"844kB / 0B\",\"CPUPerc\":\"7.06%\",\"Container\":\"ec1cdaddacbfa4169ba95f12b4ca6c96951c3af19ffebfc3382e61f65fed4a4b\",\"ID\":\"ec1cdaddacbf\",\"MemPerc\":\"30.21%\",\"MemUsage\":\"58MiB / 192MiB\",\"Name\":\"tributary-scorer\",\"NetIO\":\"3.03MB / 2.31MB\",\"PIDs\":\"9\"}",
+        "{\"BlockIO\":\"147kB / 0B\",\"CPUPerc\":\"23.28%\",\"Container\":\"6aa9a0f3329f6a968ac73d35d594f70f697a0e0a89d3ef2663656ed082424bb5\",\"ID\":\"6aa9a0f3329f\",\"MemPerc\":\"27.81%\",\"MemUsage\":\"53.4MiB / 192MiB\",\"Name\":\"tributary-enricher\",\"NetIO\":\"1.2MB / 1.21MB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"3.40%\",\"Container\":\"743b5cc908a24f3acbd7dc953e2db3a87bf6ce86c6d3179b421e9f2c869556ec\",\"ID\":\"743b5cc908a2\",\"MemPerc\":\"31.27%\",\"MemUsage\":\"60.04MiB / 192MiB\",\"Name\":\"tributary-label-sink\",\"NetIO\":\"1.3MB / 1.27MB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"299kB / 0B\",\"CPUPerc\":\"4.72%\",\"Container\":\"2946553ebd821422bdd2bb40e814118ebb08beca1fcb00a324c71b87acfc45af\",\"ID\":\"2946553ebd82\",\"MemPerc\":\"27.29%\",\"MemUsage\":\"52.4MiB / 192MiB\",\"Name\":\"tributary-validator\",\"NetIO\":\"2.11MB / 1.84MB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"4.65%\",\"Container\":\"8ef4819e36e33e1457a351123db41e3a8b7c8031b1adc647cc45f3401f7518c7\",\"ID\":\"8ef4819e36e3\",\"MemPerc\":\"35.40%\",\"MemUsage\":\"67.97MiB / 192MiB\",\"Name\":\"tributary-sink\",\"NetIO\":\"1.67MB / 3.75MB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"36.39%\",\"Container\":\"f45a7f2e8eec26bfd4d03453c8a526c437c0e0909cea321a71783c2aea404ef4\",\"ID\":\"f45a7f2e8eec\",\"MemPerc\":\"29.22%\",\"MemUsage\":\"56.1MiB / 192MiB\",\"Name\":\"tributary-generator\",\"NetIO\":\"4.52kB / 1.34kB\",\"PIDs\":\"10\"}",
+        "{\"BlockIO\":\"39.3MB / 0B\",\"CPUPerc\":\"28.35%\",\"Container\":\"738047e03a3c214a99f95260abe8a57e5debae0f338aeb0ac978f5c5c367aa40\",\"ID\":\"738047e03a3c\",\"MemPerc\":\"40.63%\",\"MemUsage\":\"156MiB / 384MiB\",\"Name\":\"tributary-model-service\",\"NetIO\":\"825kB / 1.85MB\",\"PIDs\":\"14\"}",
+        "{\"BlockIO\":\"139MB / 8.8MB\",\"CPUPerc\":\"0.61%\",\"Container\":\"730a44c0b30de5c96749be975f288c2b9c87d2ae709e2d6cabab4e07803b1419\",\"ID\":\"730a44c0b30d\",\"MemPerc\":\"57.39%\",\"MemUsage\":\"293.8MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"352kB / 291kB\",\"PIDs\":\"37\"}",
+        "{\"BlockIO\":\"33.2MB / 8.47MB\",\"CPUPerc\":\"3.87%\",\"Container\":\"3fb060ba5895d8a30ef72e20e7275dc5e024fef566dee9bfd93473fcbbb89381\",\"ID\":\"3fb060ba5895\",\"MemPerc\":\"8.63%\",\"MemUsage\":\"44.18MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"5.54MB / 579kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"11.6MB / 0B\",\"CPUPerc\":\"0.45%\",\"Container\":\"944c31a8475f5d4631e99e77fad308b90283607753827b9f56ff083e673f6883\",\"ID\":\"944c31a8475f\",\"MemPerc\":\"3.30%\",\"MemUsage\":\"8.449MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"6.48kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"187MB / 33MB\",\"CPUPerc\":\"85.80%\",\"Container\":\"4fb3403381987a67ea7bfe41ba820c994ec7bd8e5cd363fb3a9e952fac5e626d\",\"ID\":\"4fb340338198\",\"MemPerc\":\"53.32%\",\"MemUsage\":\"546MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"9.79MB / 10.5MB\",\"PIDs\":\"111\"}"
+      ]
+    },
+    {
+      "taken_at": "2026-12-07T12:45:46.726924+00:00",
+      "lines": [
+        "{\"BlockIO\":\"844kB / 0B\",\"CPUPerc\":\"5.83%\",\"Container\":\"ec1cdaddacbfa4169ba95f12b4ca6c96951c3af19ffebfc3382e61f65fed4a4b\",\"ID\":\"ec1cdaddacbf\",\"MemPerc\":\"30.21%\",\"MemUsage\":\"58.01MiB / 192MiB\",\"Name\":\"tributary-scorer\",\"NetIO\":\"4.17MB / 3.18MB\",\"PIDs\":\"9\"}",
+        "{\"BlockIO\":\"147kB / 0B\",\"CPUPerc\":\"2.95%\",\"Container\":\"6aa9a0f3329f6a968ac73d35d594f70f697a0e0a89d3ef2663656ed082424bb5\",\"ID\":\"6aa9a0f3329f\",\"MemPerc\":\"27.81%\",\"MemUsage\":\"53.4MiB / 192MiB\",\"Name\":\"tributary-enricher\",\"NetIO\":\"1.66MB / 1.69MB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"4.88%\",\"Container\":\"743b5cc908a24f3acbd7dc953e2db3a87bf6ce86c6d3179b421e9f2c869556ec\",\"ID\":\"743b5cc908a2\",\"MemPerc\":\"31.27%\",\"MemUsage\":\"60.04MiB / 192MiB\",\"Name\":\"tributary-label-sink\",\"NetIO\":\"2.09MB / 2.01MB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"299kB / 0B\",\"CPUPerc\":\"5.35%\",\"Container\":\"2946553ebd821422bdd2bb40e814118ebb08beca1fcb00a324c71b87acfc45af\",\"ID\":\"2946553ebd82\",\"MemPerc\":\"27.29%\",\"MemUsage\":\"52.41MiB / 192MiB\",\"Name\":\"tributary-validator\",\"NetIO\":\"3.19MB / 2.76MB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"4.62%\",\"Container\":\"8ef4819e36e33e1457a351123db41e3a8b7c8031b1adc647cc45f3401f7518c7\",\"ID\":\"8ef4819e36e3\",\"MemPerc\":\"35.40%\",\"MemUsage\":\"67.98MiB / 192MiB\",\"Name\":\"tributary-sink\",\"NetIO\":\"2.3MB / 5.21MB\",\"PIDs\":\"5\"}",
+        "{\"BlockIO\":\"0B / 0B\",\"CPUPerc\":\"0.20%\",\"Container\":\"f45a7f2e8eec26bfd4d03453c8a526c437c0e0909cea321a71783c2aea404ef4\",\"ID\":\"f45a7f2e8eec\",\"MemPerc\":\"29.22%\",\"MemUsage\":\"56.1MiB / 192MiB\",\"Name\":\"tributary-generator\",\"NetIO\":\"4.52kB / 1.34kB\",\"PIDs\":\"10\"}",
+        "{\"BlockIO\":\"39.3MB / 0B\",\"CPUPerc\":\"14.39%\",\"Container\":\"738047e03a3c214a99f95260abe8a57e5debae0f338aeb0ac978f5c5c367aa40\",\"ID\":\"738047e03a3c\",\"MemPerc\":\"38.24%\",\"MemUsage\":\"146.8MiB / 384MiB\",\"Name\":\"tributary-model-service\",\"NetIO\":\"1.13MB / 2.53MB\",\"PIDs\":\"14\"}",
+        "{\"BlockIO\":\"139MB / 8.81MB\",\"CPUPerc\":\"0.45%\",\"Container\":\"730a44c0b30de5c96749be975f288c2b9c87d2ae709e2d6cabab4e07803b1419\",\"ID\":\"730a44c0b30d\",\"MemPerc\":\"57.51%\",\"MemUsage\":\"294.4MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"356kB / 294kB\",\"PIDs\":\"37\"}",
+        "{\"BlockIO\":\"33.2MB / 30.2MB\",\"CPUPerc\":\"4.35%\",\"Container\":\"3fb060ba5895d8a30ef72e20e7275dc5e024fef566dee9bfd93473fcbbb89381\",\"ID\":\"3fb060ba5895\",\"MemPerc\":\"8.91%\",\"MemUsage\":\"45.61MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"7.27MB / 774kB\",\"PIDs\":\"8\"}",
+        "{\"BlockIO\":\"11.6MB / 0B\",\"CPUPerc\":\"0.45%\",\"Container\":\"944c31a8475f5d4631e99e77fad308b90283607753827b9f56ff083e673f6883\",\"ID\":\"944c31a8475f\",\"MemPerc\":\"3.40%\",\"MemUsage\":\"8.699MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"6.48kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"187MB / 36MB\",\"CPUPerc\":\"54.08%\",\"Container\":\"4fb3403381987a67ea7bfe41ba820c994ec7bd8e5cd363fb3a9e952fac5e626d\",\"ID\":\"4fb340338198\",\"MemPerc\":\"53.05%\",\"MemUsage\":\"543.2MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"13.2MB / 14.1MB\",\"PIDs\":\"110\"}"
+      ]
+    }
+  ]
+}
