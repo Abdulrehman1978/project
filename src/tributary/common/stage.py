@@ -74,7 +74,7 @@ class Heartbeat:
 
     def beat(self) -> None:
         if self.path is not None:
-            self.path.write_text(f"{time.time():.3f}\n", encoding="utf-8")
+            self.path.write_text(f"{time.time()!r}\n", encoding="utf-8")
 
 
 class Stage(ABC):

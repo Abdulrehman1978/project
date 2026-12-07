@@ -10,6 +10,11 @@ import sys
 import time
 from pathlib import Path
 
+# A heartbeat up to this far "in the future" still counts as fresh: the writer and the checker read
+# the same container clock, but timestamps can round up, and a check right after a write would
+# otherwise see a tiny negative age.
+FUTURE_TOLERANCE_SECONDS = 1.0
+
 
 def is_fresh(path: Path, max_age: float, now: float | None = None) -> bool:
     try:
@@ -17,7 +22,7 @@ def is_fresh(path: Path, max_age: float, now: float | None = None) -> bool:
     except (OSError, ValueError):
         return False
     current = time.time() if now is None else now
-    return 0 <= current - written <= max_age
+    return -FUTURE_TOLERANCE_SECONDS <= current - written <= max_age
 
 
 def main(argv: list[str]) -> int:

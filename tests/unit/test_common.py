@@ -274,6 +274,9 @@ def test_heartbeat_and_health(tmp_path: Path) -> None:
     assert health.is_fresh(path, max_age=60)
     written = float(path.read_text())
     assert not health.is_fresh(path, max_age=60, now=written + 61)
+    # Regression (CI, 2026-12-07): a check right after the write can see a slightly negative age.
+    assert health.is_fresh(path, max_age=60, now=written - 0.0004)
+    assert not health.is_fresh(path, max_age=60, now=written - 5.0)
     assert not health.is_fresh(tmp_path / "missing", max_age=60)
     assert health.main([str(path), "60"]) == 0
     assert health.main([str(tmp_path / "missing"), "60"]) == 1
