@@ -1,13 +1,26 @@
 [project]
 name = "tributary"
 version = "0.1.0"
-description = "Event-driven fraud streaming pipeline: Kafka, Avro, Redis features, Sentinel scoring, fault injection."
+description = "Event-driven fraud streaming pipeline: Kafka, Avro, Redis features, pluggable model scoring, fault injection."
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "alembic>=1.20.1",
+    "confluent-kafka[avro,schemaregistry]>=2.16.2",
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
+    "numpy>=2.4.6",
+    "prometheus-client>=0.26.0",
+    "psycopg[binary]>=3.3.9",
     "pydantic>=2.10",
     "pydantic-settings>=2.7",
+    "scikit-learn>=1.9.1",
+    "sqlalchemy>=2.1.10",
+    "uvicorn[standard]>=0.55.0",
 ]
+
+[project.scripts]
+tributary = "tributary.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14"]
@@ -32,16 +45,25 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]  # assert is how pytest works
+"tests/**" = ["S101", "S311"]  # assert is how pytest works; tests use seeded randomness
 "scripts/**" = ["S603", "S607"]  # dev scripts call docker/git with fixed argument lists
+"src/tributary/generator/**" = ["S311"]  # seeded simulation randomness, not cryptography
+"src/tributary/model_service/train.py" = ["S311"]
 
 [tool.mypy]
 python_version = "3.11"
 strict = true
 warn_unused_configs = true
-mypy_path = "src"
+mypy_path = "src:tests"
 files = ["src", "tests", "scripts"]
+# Alembic scripts are loaded by path, not imported as a package (their names start with digits).
+exclude = ["src/tributary/db/alembic/"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# No type stubs are published for these.
+module = ["sklearn.*", "joblib"]
+ignore_missing_imports = true
 
 [tool.pydantic-mypy]
 init_forbid_extra = true
@@ -51,6 +73,13 @@ warn_required_dynamic_aliases = true
 [tool.coverage.run]
 source = ["src/tributary"]
 branch = true
+omit = [
+    # Process entry points and Kafka/HTTP wiring: exercised by the e2e smoke test against the real
+    # stack (tests/e2e), not by unit tests. The logic they call is unit-tested.
+    "src/tributary/cli.py",
+    "src/tributary/*/main.py",
+    "src/tributary/db/alembic/*",
+]
 
 [tool.coverage.report]
 fail_under = 80
@@ -58,8 +87,13 @@ show_missing = true
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-addopts = "-ra -q --strict-markers"
+addopts = "-ra -q --strict-markers -m 'not e2e and not live'"
 testpaths = ["tests"]
+pythonpath = ["tests"]
+markers = [
+    "e2e: needs the running compose stack (make up); run with `make e2e`",
+    "live: contract test that needs a live model API URL (TRIBUTARY_CONTRACT_URL)",
+]
 
 [dependency-groups]
 dev = [
