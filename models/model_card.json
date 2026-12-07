@@ -1,0 +1,82 @@
+{
+  "algorithm": "sklearn.ensemble.HistGradientBoostingClassifier",
+  "command": "tributary model train --rows 200000 --seed 42",
+  "data_sha256": "5aa3b5f06f50de3c650b2dc6b2e2d52a9f37ad2ff1f226a372800db157b9058b",
+  "events_by_source": {
+    "ato_drain": 362,
+    "base": 190792,
+    "card_testing": 1077,
+    "paysim_drain": 6822,
+    "velocity_spike": 947
+  },
+  "features": [
+    "amount",
+    "log_amount",
+    "oldbalance_org",
+    "oldbalance_dest",
+    "amount_to_orig_balance",
+    "amount_to_dest_balance",
+    "orig_balance_zero",
+    "dest_balance_zero",
+    "drains_orig",
+    "hour_of_day",
+    "type_CASH_IN",
+    "type_CASH_OUT",
+    "type_DEBIT",
+    "type_PAYMENT",
+    "type_TRANSFER"
+  ],
+  "fraud_rate": 0.04604,
+  "generator": {
+    "class": "tributary.generator.core.TributaryGenerator",
+    "defaults": "pool_size=5000, mean_gap_seconds=60, default ScenarioMix",
+    "start": "2026-01-01T00:00:00+00:00"
+  },
+  "hyperparameters": {
+    "early_stopping": false,
+    "learning_rate": 0.1,
+    "max_iter": 200,
+    "max_leaf_nodes": 31
+  },
+  "library_versions": {
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1"
+  },
+  "model_name": "tributary-fraud-model",
+  "model_run_id": "5aa3b5f06f50de3c650b2dc6b2e2d52a",
+  "model_version": "hgb-5aa3b5f06f50",
+  "rows": 200000,
+  "seed": 42,
+  "split": {
+    "test": 30000,
+    "train": 140000,
+    "validation": 30000
+  },
+  "test_pr_auc": 0.997966,
+  "test_precision_at_threshold": 0.998501,
+  "test_recall_at_threshold": 0.970845,
+  "test_recall_by_fraud_source": {
+    "ato_drain": {
+      "caught": 55,
+      "fraud_rows": 55,
+      "recall": 1.0
+    },
+    "card_testing": {
+      "caught": 164,
+      "fraud_rows": 164,
+      "recall": 1.0
+    },
+    "paysim_drain": {
+      "caught": 1013,
+      "fraud_rows": 1013,
+      "recall": 1.0
+    },
+    "velocity_spike": {
+      "caught": 100,
+      "fraud_rows": 140,
+      "recall": 0.7143
+    }
+  },
+  "threshold": 0.908188,
+  "threshold_rule": "max F1 on the validation split"
+}
