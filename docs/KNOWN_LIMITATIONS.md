@@ -5,6 +5,9 @@ Honest list of what is missing, stubbed or weaker than production. Updated every
 ## Current status (Phase C0)
 - **Only infrastructure exists.** Kafka, Schema Registry, Redis and Postgres run in the `core` profile. There are
   no topics, schemas, model service or pipeline stages yet (C1+). No throughput or latency numbers exist yet.
+- **Memory is measured idle only** (784.6 MiB peak, `results/resources/idle-core-20261207T114539Z.json`). It
+  says nothing about memory under load. That run also had an uncommitted Schema Registry health-check change
+  (`git_dirty: true`), which only affects the health probe.
 - **CI covers lint, types, unit tests, secret scan and compose validation only.** Integration, dbt, image
   scanning, SBOM, e2e and chaos jobs come in later phases (AGENTS.md section 13).
 - **No `make chaos` / `make demo` yet.** They are added in C6/C7, not stubbed.

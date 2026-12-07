@@ -65,8 +65,23 @@ Budget: **Tributary core ≤ 3 GB** (decimal GB, the stricter reading), measured
 | redis | 256 MiB | `maxmemory 192mb`, `noeviction`, AOF |
 | postgres | 512 MiB | defaults (`shared_buffers` 128 MB) |
 
-The limits add up to about 2.25 GiB, but limits are ceilings, not usage. Measured idle usage is in
-`results/resources/`. Remaining headroom is for the model service and pipeline stages (C1).
+The limits add up to 2,304 MiB, but limits are ceilings, not usage.
+
+**Measured idle usage (C0)**, from `results/resources/idle-core-20261207T114539Z.json` (`make mem`, 6 samples
+10 s apart, about 5 minutes after start-up, no traffic, no topics; AMD Ryzen 5 7530U, WSL2 with 4 vCPUs and
+about 9.7 GiB visible):
+
+| Container | Mean | Peak |
+|---|---|---|
+| kafka | 419.6 MiB | 423.7 MiB |
+| schema-registry | 322.6 MiB | 323.2 MiB |
+| postgres | 33.4 MiB | 33.5 MiB |
+| redis | 4.4 MiB | 4.4 MiB |
+| **total** | **780.0 MiB** | **784.6 MiB** (budget 2,861 MiB = 3 GB) |
+
+The run was taken at commit `02cd7ea` plus the uncommitted Schema Registry health-check fix (the file records
+`git_dirty: true`). Idle numbers say nothing about load. Usage under traffic is measured in C1 and C6. The
+remaining headroom (about 2 GiB) is for the model service and pipeline stages (C1).
 
 ### Safety rails
 - `make up` refuses to start if Sentinel's kind cluster (`sentinel-control-plane`) is running, if Docker is not
@@ -79,6 +94,6 @@ The limits add up to about 2.25 GiB, but limits are ceilings, not usage. Measure
 ## 5. Phase status
 | Phase | Status |
 |---|---|
-| C0 Foundations | In review: scaffold, core infrastructure, ADR-0001–0004, CI (lint/unit/gitleaks/compose) |
+| C0 Foundations | In review: scaffold, core infrastructure (idle 784.6 MiB peak), ADR-0001–0004, CI (lint/unit/gitleaks/compose) |
 | C1–C7 | Not started |
 | C8a (optional Sentinel back end) | Not started |
