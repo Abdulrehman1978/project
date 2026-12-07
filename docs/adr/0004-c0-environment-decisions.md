@@ -33,8 +33,8 @@ and keeps secrets as `SecretStr` (hidden from `repr` and logs).
 ### 4. Repository
 GitHub repository `Abdulrehman1978/tributary`, created by the owner as `project` and renamed during C0, before
 branch protection and before many links pointed at it. Public, so branch protection works on the free plan.
-Changes reach `main` only through pull requests with required CI checks. The only direct push was the initial
-kickoff-pack commit.
+In C0, changes reached `main` only through a pull request with required CI checks. **Superseded by ADR-0005**
+from Phase C1: commits go directly to `main` after review, gated by a local pre-push hook.
 
 ## Consequences
 ### Positive

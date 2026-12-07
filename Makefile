@@ -14,7 +14,7 @@ help:
 	@echo "Tributary - make targets"
 	@echo "  make doctor     Check prerequisites (tools, Docker, RAM, ports, Sentinel kind cluster)"
 	@echo "  make install    Create .venv from uv.lock (uv sync --locked)"
-	@echo "  make hooks      Install the pre-commit git hooks"
+	@echo "  make hooks      Install the git hooks (pre-commit checks + pre-push 'make lint test' gate)"
 	@echo "  make lint       ruff check + ruff format --check + mypy (strict)"
 	@echo "  make fmt        Auto-fix lint issues and format"
 	@echo "  make test       Unit tests with coverage (fails under 80%)"

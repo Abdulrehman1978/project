@@ -1,6 +1,10 @@
-# Install once: make hooks
+# Install once: make hooks (installs both the pre-commit and the pre-push hook).
 # ruff and mypy run through uv so they use exactly the versions pinned in uv.lock.
 # docs/reference holds a verbatim copy of Sentinel's generator; hooks must not rewrite it.
+# Commits go straight to main (ADR-0005), so the pre-push hook runs the full lint + unit test gate
+# before anything leaves this machine.
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
 exclude: ^docs/reference/
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -42,3 +46,10 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
+      - id: pre-push-gate
+        name: make lint test (pre-push gate)
+        entry: make lint test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

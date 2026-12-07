@@ -33,8 +33,10 @@ produce working code **and** a body of evidence I can explain and defend in a te
 1. **Plan before code.** At the start of each phase, propose the plan, list the files you will create or change,
    and list the risks. Wait for my "approved" before writing code.
 2. **Small, reviewable increments.** One logical change = one commit, using Conventional Commits
-   (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`, `refactor:`). One pull request per phase or sub-phase.
-   Never push directly to `main`.
+   (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`, `refactor:`). Since Phase C1 there are no feature
+   branches or pull requests (ADR-0005): commit directly to `main`, but only after a thorough review of every
+   commit: `make lint test` (enforced by the pre-push hook), the relevant integration/e2e tests, and a read-through
+   of the full diff. Never force-push `main`.
 3. **Tests are part of the feature.** Nothing is done without automated tests that pass locally and in CI.
 4. **No fake things.** No mocked dashboards, hard-coded metrics or placeholder numbers presented as real. A stub
    is labelled as a stub in code, docs and `docs/KNOWN_LIMITATIONS.md`.
