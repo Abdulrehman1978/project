@@ -1,7 +1,9 @@
 name: CI
 
-# C0 scope: lint/types, unit tests, secret scan, compose validation.
-# Integration, dbt, images + Trivy + SBOM, e2e and chaos smoke are added in later phases (AGENTS.md §13).
+# C1 scope: lint/types, unit + in-process contract tests, secret scan, compose validation, and an
+# end-to-end job (build image, start the core stack, 1,000-event smoke test, live contract tests,
+# migration check). Integration (testcontainers), dbt, Trivy + SBOM and chaos smoke come in later
+# phases (AGENTS.md §13).
 
 on:
   push:
@@ -72,3 +74,35 @@ jobs:
         run: |
           cp .env.example .env
           docker compose --profile '*' config --quiet
+
+  e2e:
+    name: End-to-end smoke
+    runs-on: ubuntu-24.04
+    needs: [lint-and-types, unit-tests, compose-config]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - name: Install Python 3.11 and locked dependencies
+        run: |
+          uv python install 3.11
+          uv sync --locked
+      - name: Start the core stack (builds tributary:dev)
+        run: |
+          cp .env.example .env
+          make up
+      - name: Migrations match the models
+        run: make db-check
+      - name: Contract tests against the running model service
+        run: make contract-live
+      - name: 1,000 events land in Postgres once each
+        run: make e2e
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose --profile '*' logs --no-color --tail 200
+      - name: Stop the stack
+        if: always()
+        run: docker compose --profile '*' down -v
