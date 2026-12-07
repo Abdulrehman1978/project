@@ -34,7 +34,7 @@ host by Sentinel's own compose stack). Neither has authentication on the predict
 ### 1.1 Request: `TransactionInput` (Pydantic, `extra="forbid"`)
 ```json
 {
-  "step": 1,                       // int, >= 1  (PaySim hour, 1..743)
+  "step": 1,                       // int, >= 1 only; NO upper bound is enforced (see note below)
   "type": "TRANSFER",              // one of CASH_IN, CASH_OUT, DEBIT, PAYMENT, TRANSFER
   "amount": 181.0,                 // float, >= 0
   "nameOrig": "C1000042",          // str, length 1..64
@@ -44,6 +44,11 @@ host by Sentinel's own compose stack). Neither has authentication on the predict
 }
 ```
 **Send exactly these seven fields.** Any extra field (`transaction_id`, features, …) is rejected with 422.
+
+**Note on `step`:** PaySim steps run 1..743, but Sentinel's schema only checks `step >= 1` (`Field(ge=1)`); a step
+of 744 or more is accepted. Tributary's model service copies the API exactly, so it also enforces only `>= 1`.
+The 1..743 range is a **Tributary business rule**, enforced earlier by the validator (`AGENTS.md` §8.2), so an
+out-of-range step goes to the DLQ and never reaches either back end.
 
 Batch body: `{"transactions": [TransactionInput, ...]}` with 1 ≤ length ≤ `max_batch_size`.
 
@@ -176,3 +181,5 @@ it as a request.
 ## Changelog
 - 2026-12-07: initial contract from Sentinel `main` @ `caaf279`.
 - 2026-12-07: Tributary made standalone; this document is now the model-service contract, with Sentinel optional.
+- 2026-12-07 (C0): corrected `step`: Sentinel enforces only `>= 1`, not 1..743. The upper bound is Tributary's
+  validator rule.

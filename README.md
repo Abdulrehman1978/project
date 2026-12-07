@@ -1,60 +1,61 @@
 # Tributary — Event-Driven Fraud Streaming Pipeline
 
-> Status: **not started** (kickoff pack only). Phase C0 will replace this README with the real one.
+> **Status: Phase C0 (foundations).** The infrastructure, tooling and design decisions are in place. The
+> pipeline stages, model service and fault-injection suite are built in phases C1–C6. No performance numbers
+> exist yet, and none are claimed.
 
 A standalone Kafka pipeline that streams PaySim transactions, adds per-account features in Redis, scores them
 through a pluggable model service, and proves with an automated fault-injection suite that it survives
-duplicates, bad data, crashed consumers and a model outage. It ships its own model service; optionally, it can
-score with my [Sentinel](https://github.com/Abdulrehman1978/sentinel) platform's API instead.
+duplicates, bad data, crashed consumers and a model outage. It ships its own model service. Optionally, it can
+score with the [Sentinel](https://github.com/Abdulrehman1978/sentinel) platform's API instead (phase C8a).
 
-## What's in this kickoff pack
+```
+generator ─▶ tx.raw ─▶ validator ─▶ tx.valid ─▶ enricher ─▶ tx.enriched ─▶ scorer ─▶ tx.scored ─▶ sink ─▶ Postgres
+                         dedup            Redis features        model API + breaker        idempotent upsert
+                   retry topics ─▶ DLQ ─▶ audited replay      Airflow + dbt marts ─▶ training export
+```
 
-| File | Purpose |
-|---|---|
-| `AGENTS.md` | Master build prompt: rules, architecture, specs, phases C0–C8, acceptance criteria, kickoff prompts |
-| `CLAUDE.md` | Loads `AGENTS.md` into Claude Code automatically, plus notes about this Windows/WSL machine |
-| `docs/SENTINEL_INTEGRATION.md` | The model-service API contract (required) + the optional Sentinel back end |
-| `docs/reference/sentinel_paysim_generator.py` | Reference copy of Sentinel's PaySim generator, adapted in phase C1 |
-| `.gitattributes` | Forces LF line endings (Windows tools otherwise write CRLF) |
+Design: [`docs/design.md`](docs/design.md) · Decisions: [`docs/adr/`](docs/adr/) ·
+Limitations: [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) · Specification: [`AGENTS.md`](AGENTS.md)
 
-## How to start (about 10 minutes)
+## Quick start (what works today)
 
-1. **Create the GitHub repo:** an empty **public** repository named `tributary` (public so branch protection is
-   enforced on the free plan, as with Sentinel). No README, licence or .gitignore; this pack provides them.
-2. **Connect this folder** (`C:\tributary`, already a git repo with this pack committed):
-   ```powershell
-   git -C C:\tributary remote add origin https://github.com/Abdulrehman1978/tributary.git
-   ```
-   ```powershell
-   git -C C:\tributary push -u origin main
-   ```
-3. **Open a new Claude Code session** with `C:\tributary` as its folder (a separate project from Sentinel).
-4. **Paste the session-start prompt** from `AGENTS.md` §19:
-   > Read `AGENTS.md`, `CLAUDE.md` and `docs/SENTINEL_INTEGRATION.md` fully (the last one defines the API contract
-   > our model service copies, and the optional Sentinel back end). Summarise the project in 5 bullets, list
-   > anything ambiguous or risky (especially memory), ask your questions, then show me the Phase C0 plan: files you
-   > will create, ADRs you will write, risks. Do not write code until I say "approved".
-5. Answer its questions, approve the C0 plan, and work phase by phase.
+Prerequisites: WSL2 (Ubuntu) or Linux, Docker Desktop with WSL integration, `make`, and
+[`uv`](https://docs.astral.sh/uv/). Run everything inside WSL, in the repo folder.
 
-## Building Tributary and Sentinel in parallel
+```bash
+cp .env.example .env     # then set TRIBUTARY_POSTGRES_PASSWORD
+make doctor              # checks tools, Docker, RAM, ports, and that Sentinel's kind cluster is not running
+make up                  # starts the core profile (Kafka, Schema Registry, Redis, Postgres) and waits for health
+make lint test           # ruff + mypy (strict) + unit tests with an 80% coverage gate
+make mem                 # measures container memory into results/resources/
+make down                # stops everything, keeps data (make clean deletes volumes, and asks first)
+```
 
-The projects are **independent**: neither one's code, tests or CI needs the other. Tributary has its own model
-service; connecting to Sentinel is an optional final phase (C8a). Two Claude sessions, two repos, one laptop:
+`make help` lists every target.
 
-| Topic | Rule |
-|---|---|
-| **Ownership** | The Sentinel session only touches `C:\sentinel`. The Tributary session only touches `C:\tributary`. |
-| **Optional link** | Only in phase C8a, when both are finished. Tributary's model service copies Sentinel's API, so the switch is one setting (`TRIBUTARY_MODEL_URL`). |
-| **RAM (most important)** | Only one heavy thing at a time. **Sentinel's kind cluster (~5–7 GB) and Tributary (~3 GB) must never run together.** Coding, unit tests and lint in either project are fine at any time. |
-| **Docker** | Both projects share one Docker Desktop. Run `docker ps` before starting a stack; stop the other project's containers first. |
-| **Ports** | Sentinel compose uses 5432, 5000, 8000, 9000, 9001. Tributary avoids them (see the integration doc). |
-| **Disk** | Docker's disk limit is ~40 GB. Prune build cache after big image work (`docker builder prune`). |
-| **Schedule (suggested)** | Weekdays: code + unit tests in both. Cluster evidence runs for Sentinel and load/chaos runs for Tributary on separate days. |
-| **Joint demo (optional)** | Once both are ready: Tributary streams traffic → turns on drift → Sentinel's drift monitor fires → retrain. Record it in both repos' `results/`. |
+## Resource rules
+- The Tributary core must stay under **3 GB RAM** (measured, see `results/resources/`).
+- Never run Tributary beside Sentinel's kind cluster. `make up` refuses to.
+- Host ports avoid Sentinel's (5432, 5000, 8000, 9000, 9001): Postgres is on **5433**.
+- Docker's virtual disk only grows, so after big image work run `docker builder prune`.
 
-## Timeline (about 7 weeks at 10–12 h/week)
+## Project layout
+```
+src/tributary/     Python package (common/ settings + resource measurement; stages arrive in C1+)
+tests/unit/        unit tests
+scripts/           doctor, make-up guard, memory measurement
+docs/              design, ADRs, versions, limitations, model API contract, learning notes
+results/           raw evidence only (every number in the docs comes from here)
+```
 
-C0 foundations (½ wk) → C1 happy path (1) → C2 reliability core (1½) → C3 stateful features + resilient scoring
-(1) → C4 Airflow + dbt (1) → C5 observability (½) → C6 fault injection + load (1) → C7 CI, docs, demo (½)
-→ optional C8a Sentinel back end + joint demo (½).
-Details and acceptance criteria are in `AGENTS.md` §15.
+## Working with Sentinel (optional)
+The projects are **independent**: neither one's code, tests or CI needs the other. Tributary's model service
+copies Sentinel's API ([`docs/SENTINEL_INTEGRATION.md`](docs/SENTINEL_INTEGRATION.md)), so switching back ends
+is one setting (`TRIBUTARY_MODEL_URL`). That switch and a joint drift → retrain demo are phase C8a. They only
+happen when both projects are finished.
+
+## Timeline
+C0 foundations → C1 happy path → C2 reliability core → C3 stateful features + resilient scoring → C4 Airflow +
+dbt → C5 observability → C6 fault injection + load → C7 CI, docs, demo → optional C8a (Sentinel back end).
+Acceptance criteria are in `AGENTS.md` §15.
