@@ -3,7 +3,8 @@
 > This file is the single source of truth for the Tributary project. It lives in the repo root.
 > Build the project **one phase at a time**. After each phase, stop and wait for my review.
 > Kickoff prompts for each phase are in Section 19.
-> Companion documents: `docs/SENTINEL_INTEGRATION.md` (the contract with my other project) and `README.md`.
+> Companion documents: `README.md`, and `docs/SENTINEL_INTEGRATION.md` (the **optional** integration with my other
+> project). Tributary is a **standalone** project: it must build, test and demo without Sentinel.
 
 ---
 
@@ -52,9 +53,9 @@ produce working code **and** a body of evidence I can explain and defend in a te
     the current phase.
 12. **Ask when blocked.** One precise question beats a wrong assumption.
 13. **Respect the laptop.** Every phase must fit the memory budget in Section 14. Measure it; don't assume.
-14. **Never modify Sentinel.** Tributary consumes Sentinel through the contract in
-    `docs/SENTINEL_INTEGRATION.md`. If Tributary needs a Sentinel change, write it down as a request for me to
-    take to the Sentinel project; do not edit that repo.
+14. **Standalone first; never modify Sentinel.** Every phase must work with Sentinel absent. Sentinel is an
+    optional scoring back end (Section 8.4, phase C8a) reached only through `docs/SENTINEL_INTEGRATION.md`. Never
+    edit the Sentinel repo; if the optional integration needs a Sentinel change, write it down as a request.
 
 ---
 
@@ -62,25 +63,22 @@ produce working code **and** a body of evidence I can explain and defend in a te
 
 **Tributary** is an event-driven fraud streaming pipeline. It streams PaySim-style card/mobile-money
 transactions through Kafka, validates and de-duplicates them, computes **stateful per-account features** in
-Redis, scores them with **Sentinel's** fraud model API, and lands them in Postgres. It survives duplicate
-messages, malformed data, crashed consumers and a model outage, and an automated **fault-injection suite**
-proves each claim. A batch layer (Airflow + dbt) builds data marts, data-quality checks and the training dataset
-Sentinel retrains on.
+Redis, scores them through a **pluggable model service** over HTTP, and lands them in Postgres. By default the
+model service is Tributary's own small `model-service`; optionally it can point at Sentinel's API instead.
+It survives duplicate messages, malformed data, crashed consumers and a model outage, and an automated
+**fault-injection suite** proves each claim. A batch layer (Airflow + dbt) builds data marts, data-quality checks
+and versioned training datasets (which the model service, or optionally Sentinel, can retrain on).
 
 **Why it exists (portfolio goal):** to prove I can build a *reliable* streaming system, not just connect Kafka to
 a database. Interviewers should see delivery semantics, idempotency, back-pressure, failure handling,
 observability and data quality, all backed by evidence.
 
-**How it fits with Sentinel (my other project):** Sentinel is a self-healing ML delivery platform (training,
-gated promotion, Kubernetes/GitOps, drift detection, canary rollback). Tributary is the real-time data path that
-feeds it:
-
-```
-Tributary scores live traffic through Sentinel's API
-  → Sentinel logs every prediction → Sentinel's drift monitor watches that live stream
-Tributary's dbt marts export labelled training data
-  → Sentinel's retraining pipeline can train on it
-```
+**Relationship to Sentinel (my other project): independent, optionally connected.** Sentinel is a self-healing
+ML delivery platform. Tributary does not need it: it ships its own model service and runs with one command. The
+two projects deliberately share one API contract (Sentinel's `/v1/predict:batch` request/response shape), so
+setting `TRIBUTARY_MODEL_URL` to Sentinel's API swaps the back end with no code change. When both projects are
+finished, an optional joint demo (phase C8a) shows Tributary's traffic driving Sentinel's drift → retrain loop.
+Neither project's build, tests or CI depend on the other.
 
 ---
 
@@ -94,7 +92,8 @@ Tributary's dbt marts export labelled training data
 - Flink, Spark, ksqlDB, Kafka Streams, Kafka Connect, Debezium.
 - A UI beyond Grafana.
 - Cloud deployment. Local only.
-- Training models. Sentinel owns the model; Tributary only calls it.
+- Serious model work. Tributary's `model-service` uses one simple, reproducible scikit-learn model as a
+  dependency of the pipeline, not as the focus. No tuning, registry or promotion (that is Sentinel's job).
 - Kubernetes. Docker Compose only for the core. Kubernetes + KEDA is a stretch goal (Section 15, C8).
 
 ---
@@ -107,9 +106,10 @@ Tributary's dbt marts export labelled training data
  (PaySim +           │            │ dedup        │ Redis         │      micro-batch  │  │ circuit             (idempotent upsert)
   account pool)      │            ▼              │ features      │      POST         │  │ breaker                    │
                      │      tx.retry.5s ──▶ tx.retry.1m ──▶ tx.dlq ◀────────────────┘  ▼                            │
-                     │                                    ▲   │            Sentinel /v1/predict:batch               │
- labels (delayed) ──▶ tx.labels ──▶ label-sink ───────────┘   ▼            (fallback: transparent rules)           │
-                                                       replay CLI                                                   │
+                     │                                    ▲   │        TRIBUTARY_MODEL_URL /v1/predict:batch        │
+ labels (delayed) ──▶ tx.labels ──▶ label-sink ───────────┘   ▼        default: Tributary model-service            │
+                                                       replay CLI      optional: Sentinel API (C8a)                │
+                                                                       fallback: transparent rules                 │
                                                                            Airflow + dbt ◀──────────────────────────┘
                                                                            marts, DQ tests, backfill, training export
                          Prometheus ◀── /metrics from every service, kafka-exporter, redis-exporter, postgres-exporter
@@ -157,7 +157,8 @@ where both use the same tool.
 | Database | Postgres 16 | Matches Sentinel |
 | Migrations | Alembic | |
 | Validation | Pydantic v2 | |
-| HTTP client | httpx (async) | For Sentinel calls |
+| HTTP client | httpx (async) | Scorer → model service |
+| Model service | FastAPI + uvicorn; scikit-learn `HistGradientBoostingClassifier`; joblib | Same API contract as Sentinel's inference API |
 | Batch | dbt-core + dbt-postgres; Apache Airflow 2.10.x LocalExecutor, `parallelism=1` | Matches Sentinel's Airflow line (ADR-0016 there) |
 | Metrics | prometheus-client; Prometheus; Grafana; kafka-exporter; redis-exporter; postgres-exporter | |
 | Faults | Toxiproxy (latency/timeout injection), `docker kill/stop/pause` | |
@@ -186,7 +187,8 @@ Spelling: use **US English** in code, docs and commit messages, to match Sentine
 | `oldbalanceDest` | double | ≥ 0 |
 | `schema_version` | int | 1 |
 
-The seven PaySim fields match Sentinel's `TransactionInput` exactly (see `docs/SENTINEL_INTEGRATION.md`).
+The seven PaySim fields match the model-service request schema (Section 8.7), which is deliberately identical to
+Sentinel's `TransactionInput` so the optional Sentinel back end works unchanged.
 The label is **not** in this event. Labels arrive later on `tx.labels` (`transaction_id`, `is_fraud`,
 `labelled_at`), the same way real fraud labels arrive days after the transaction.
 
@@ -196,7 +198,7 @@ Original payload bytes (unchanged), plus headers: `error_class`, `error_message`
 
 ### 6.3 Postgres tables (Alembic-managed)
 - `transactions` — PK `transaction_id`; PaySim fields; features (JSONB + key columns); `fraud_probability`,
-  `decision`, `scored_by` (`model` | `rules`), `model_version`, `event_time`, `produced_at`, `scored_at`,
+  `decision`, `scored_by` (`model` | `rules`), `model_backend` (`tributary` | `sentinel`), `model_version`, `event_time`, `produced_at`, `scored_at`,
   `stored_at`.
 - `labels` — PK `transaction_id`, `is_fraud`, `labelled_at`.
 - `dead_letters` — mirror of DLQ for querying, PK (`source_topic`, `source_partition`, `source_offset`).
@@ -224,7 +226,7 @@ Rules every consumer follows:
    `ZREMRANGEBYSCORE`.
 5. **Graceful shutdown.** On SIGTERM: stop polling, finish the in-flight batch, flush producers, commit, close.
    Test it.
-6. **Poison messages never block a partition.** Non-retryable errors (schema, validation, Sentinel 4xx) go
+6. **Poison messages never block a partition.** Non-retryable errors (schema, validation, model-service 4xx) go
    straight to the DLQ. Retryable errors (timeouts, 5xx, Postgres connection errors) go to `tx.retry.5s`, then
    `tx.retry.1m`, then the DLQ after `max_attempts` (default 3).
 7. **Retry consumers** wait until `first_failed_at + delay` before reprocessing. Use pause/resume on the
@@ -237,7 +239,9 @@ Rules every consumer follows:
 ### 8.1 Generator (`src/tributary/generator/`)
 - Start from Sentinel's PaySim generator logic (`services/traffic-simulator/traffic_simulator/generator.py`
   in Sentinel: seeded, with `covariate_shift`, `new_category_rate`, `concept_drift` drift modes). Copy it into
-  Tributary as `paysim.py` with an attribution header, and keep its fraud logic and drift switches.
+  Tributary as `paysim.py` with an attribution header, and keep its fraud logic and drift switches. This is a
+  one-time copy (Tributary owns it afterwards), not a runtime dependency. The source is already in this repo at
+  `docs/reference/sentinel_paysim_generator.py`.
 - **Required change: an account pool.** Sentinel's generator draws `nameOrig` uniformly from ~1M IDs, so an
   account almost never repeats and per-account features would always be empty. Add an `AccountPool` (default
   5,000 accounts with Zipf-like activity, so some accounts are busy) with persistent balances.
@@ -253,7 +257,7 @@ Rules every consumer follows:
 
 ### 8.2 Validator / deduplicator
 - Deserialises with Schema Registry; deserialisation failure → DLQ (`error_class=DeserializationError`).
-- Pydantic business rules that mirror Sentinel's `TransactionInput`: allowed `type` set, amounts/balances ≥ 0,
+- Pydantic business rules that mirror the model-service request schema: allowed `type` set, amounts/balances ≥ 0,
   `step` 1–743, ID lengths 1–64, `event_time` not more than 5 min in the future.
 - Dedup per Section 7.3. Valid, new events → `tx.valid`.
 
@@ -277,9 +281,12 @@ Rules every consumer follows:
 
 ### 8.4 Scorer
 - Consumes `tx.enriched` in **micro-batches** (flush at N messages or T ms, defaults N=100, T=200 ms) and calls
-  Sentinel's `POST /v1/predict:batch`. Read `docs/SENTINEL_INTEGRATION.md` for the API's limits (rate limit,
-  64 KB body, batch size). The batch size must keep the request body under 64 KB; measure it and add a test.
-- Sends only the seven PaySim fields (`extra="forbid"` on Sentinel's side rejects anything else).
+  `POST {TRIBUTARY_MODEL_URL}/v1/predict:batch`. Default URL: Tributary's own `model-service` (8.7).
+- A `TRIBUTARY_MODEL_BACKEND` setting (`tributary` | `sentinel`) only changes the URL, the limits the scorer must
+  respect (body size, rate limit, batch size, from config) and the `model_backend` column. Same client code.
+- The batch size must keep the request body under the configured limit (64 KB, Sentinel's limit, so both back
+  ends behave the same). Measure it and add a test.
+- Sends only the seven PaySim fields (`extra="forbid"` on the server rejects anything else).
 - **One bad item fails the whole batch with 422.** On 422, bisect the batch to find the bad items, DLQ those and
   score the rest. The validator should make this rare.
 - Errors: 4xx (not 429) → DLQ; 429/5xx/timeouts → retry with jittered exponential backoff, then retry topics.
@@ -297,6 +304,21 @@ Rules every consumer follows:
   mode, and rate limiting. Every replay is written to `replay_audit`. A replayed message keeps its
   `transaction_id`, so idempotency makes replay safe.
 
+### 8.7 Model service (`src/tributary/model_service/`, its own container)
+- FastAPI app implementing **the same contract as Sentinel's inference API** (reference:
+  `docs/SENTINEL_INTEGRATION.md` §1–2): `POST /v1/predict`, `POST /v1/predict:batch`, `GET /v1/model`,
+  `GET /readyz`, `GET /healthz`, `GET /metrics`. Same request schema (`extra="forbid"`, allowed types, ranges),
+  same response fields, RFC 7807 errors, same status codes (400/413/422/429/500/503/504), configurable rate limit,
+  body-size limit and timeout.
+- Model: scikit-learn `HistGradientBoostingClassifier` on the seven PaySim fields (log amount, balance ratios,
+  zero-balance flags, hour of day, one-hot type), trained by `make train-model` on generator data with a fixed
+  seed. The artifact (`models/model.joblib`, a few MB at most) and `models/model_card.json` (seed, data hash,
+  PR-AUC on a holdout, threshold) are versioned. Training is deterministic and tested.
+- Fault hooks for the chaos suite, **off by default**: added latency, error rate, forced 503 (env vars, or an
+  admin endpoint protected by a token from `.env`).
+- A contract suite in `tests/contract/` runs against the model service in CI, and can be pointed at Sentinel by
+  hand (phase C8a).
+
 ---
 
 ## 9. Batch layer (Airflow + dbt)
@@ -312,7 +334,8 @@ Rules every consumer follows:
   - `daily_marts`: `dbt build`; the DAG fails if any test fails.
   - `backfill`: rebuild marts for a date range; running it twice gives the same result (idempotent).
   - `training_export`: writes `training_dataset` to Parquet with a manifest (row count, date range, data hash) in
-    a documented location that Sentinel can read.
+    a documented location. `make train-model` can retrain the model service from it; Sentinel could read it too
+    (optional, C8a).
 - Airflow runs only when needed (`make batch-up`), because of memory.
 
 ---
@@ -347,8 +370,8 @@ Each scenario is a script that (1) starts steady load with known `transaction_id
 | 2 | Enricher crash after Redis write | Kill between feature write and commit (test hook) | Features not double-counted |
 | 3 | Duplicate storm | Re-publish 10% of events | Row count = unique ids; `duplicates_total` matches |
 | 4 | Poison messages | Bad Avro, negative amount, unknown type, missing field | Each in DLQ with the right `error_class`; throughput unaffected |
-| 5 | Sentinel down | Stop the Sentinel API | Breaker opens; `scored_by=rules`; recovers when back; no loss |
-| 6 | Sentinel slow | Toxiproxy +3 s latency | Retries/backoff, then breaker; no loss |
+| 5 | Model service down | Stop `model-service` | Breaker opens; `scored_by=rules`; recovers when back; no loss |
+| 6 | Model service slow | Toxiproxy +3 s latency | Retries/backoff, then breaker; no loss |
 | 7 | Redis down | Stop Redis for 60 s | Documented behaviour (enricher pauses, lag grows, drains after); no loss |
 | 8 | Postgres slow | Toxiproxy +500 ms | Lag rises then drains; no loss |
 | 9 | Rebalance | Scale a stage 1 → 3 → 1 under load | No loss, no duplicates |
@@ -362,9 +385,9 @@ Each scenario is a script that (1) starts steady load with known `transaction_id
   features"), validators, envelope building, retry policy, breaker state machine, batch bisection.
 - **Integration (testcontainers):** each stage against real Kafka/Redis/Postgres. Duplicates dropped, poison
   messages to DLQ, offsets committed only after success, graceful shutdown.
-- **Contract:** a recorded Sentinel request/response fixture; the scorer's payload validates against Sentinel's
-  `TransactionInput` rules. A fake Sentinel (small FastAPI app in tests) for error-path tests: 422, 429, 500,
-  timeout.
+- **Contract:** one suite in `tests/contract/` checks the model-service API (schemas, status codes, limits, order
+  of batch results). CI runs it against Tributary's model service; it can be pointed at Sentinel with
+  `TRIBUTARY_MODEL_URL` (manual, phase C8a). Error paths (422, 429, 500, timeout) use the fault hooks.
 - **Parity:** stream features vs batch-export features for the same 10,000 events must be identical.
 - **End-to-end smoke:** compose up, produce 1,000 events, assert 1,000 rows.
 - Coverage ≥ 80% on `src/`. mypy clean. ruff clean.
@@ -388,13 +411,13 @@ Machine: AMD Ryzen 5 7530U (6 cores/12 threads), 15.4 GB RAM, Windows 10 Home, D
 - **Budget: Tributary core ≤ 3 GB RAM** (measured with `docker stats`, saved to `results/resources/`).
 - Kafka: `KAFKA_HEAP_OPTS=-Xmx512m -Xms512m`. Schema Registry heap 256 MB. Every container gets a
   `mem_limit`.
-- Compose **profiles**: `core` (kafka, schema-registry, redis, postgres, pipeline services), `obs` (prometheus,
-  grafana, exporters), `batch` (airflow), `faults` (toxiproxy), `sentinel` (Sentinel's inference API + its
-  MLflow/MinIO/Postgres, see the integration doc). Never run everything at once during development.
-- **Never run Tributary at the same time as Sentinel's kind cluster.** Tributary uses Sentinel's lightweight
-  Docker Compose stack instead.
-- Ports must not clash with Sentinel's compose (5432, 5000, 8000, 9000, 9001). See the port table in
-  `docs/SENTINEL_INTEGRATION.md`.
+- Compose **profiles**: `core` (kafka, schema-registry, redis, postgres, model-service, pipeline services), `obs`
+  (prometheus, grafana, exporters), `batch` (airflow), `faults` (toxiproxy). Never run everything at once during
+  development. Sentinel is not part of Tributary's compose; for phase C8a it is started from its own repo.
+- **Never run Tributary at the same time as Sentinel's kind cluster** (same laptop; the cluster alone uses
+  ~5–7 GB).
+- Ports must not clash with Sentinel's compose (5432, 5000, 8000, 9000, 9001), so both can run together in phase
+  C8a. See the port table in `docs/SENTINEL_INTEGRATION.md`.
 - Images: slim bases, multi-stage builds, non-root user. Run `docker builder prune` advice in the README.
 - `make down` stops everything; `make clean` removes volumes (asks first).
 
@@ -415,9 +438,12 @@ limits, `scripts/doctor.sh`, `docs/design.md`, `docs/VERSIONS.md`. ADR-0001 (del
 CI → idle memory measured and saved.
 
 ### C1 — Happy path (1 week)
-Avro schema registered; generator with account pool and scenarios; validator → enricher (features stubbed as
-empty, clearly labelled) → scorer (direct Sentinel call, no breaker yet) → sink. Alembic migrations.
-**Acceptance:** 10,000 generated events land in Postgres once each; e2e smoke test in CI.
+Avro schema registered; generator with account pool and scenarios; `model-service` with the trained baseline
+model and the Sentinel-compatible API (no fault hooks yet); validator → enricher (features stubbed as empty,
+clearly labelled) → scorer (direct model-service call, no breaker yet) → sink. Alembic migrations. Contract tests
+for the model service.
+**Acceptance:** 10,000 generated events land in Postgres once each, scored by the model service; contract tests
+green; e2e smoke test in CI.
 
 ### C2 — Reliability core (1½ weeks)
 Section 7 in full: manual commits, idempotent producers, Redis + Postgres dedup, retry topics with delayed
@@ -427,10 +453,10 @@ reprocessing, DLQ envelope, `dead_letters` table, replay CLI + audit, graceful s
 
 ### C3 — Stateful features + resilient scoring (1 week)
 Real feature functions + Redis sorted-set windows (Section 8.3), late events, micro-batch scoring with the body
-size limit, 422 bisection, circuit breaker + rules fallback, alerts topic. Hypothesis property tests. Parity
+size limit, 422 bisection, circuit breaker + rules fallback, alerts topic, model-service fault hooks. Hypothesis property tests. Parity
 harness (batch side can be a simple Python export until C4).
 **Acceptance:** features correct on hand-built scenarios (drain-then-cashout, burst); enricher-crash test shows no
-double counting; breaker opens/closes against the fake Sentinel; parity test green.
+double counting; breaker opens/closes against the model service's fault hooks; parity test green.
 
 ### C4 — Batch layer (1 week)
 dbt models + tests, Airflow DAGs (`daily_marts`, `backfill`, `training_export`), training manifest, parity test
@@ -456,10 +482,18 @@ Full CI (Section 13), README (pitch, diagram, 3-command quick start, results tab
 2–3 minute demo recording.
 **Acceptance:** a stranger can clone and run `make up && make demo` from the README alone.
 
-### C8 — Stretch (optional, at most one, only if memory allows; ADR first)
-(a) Run the pipeline stages in Sentinel's kind cluster with KEDA autoscaling on consumer lag; (b) schema
-evolution demo (v2 adds an optional field; old and new consumers coexist); (c) Kafka transactions for the
-Kafka-to-Kafka stages with a written comparison to the idempotent approach.
+### C8a — Optional: Sentinel back end + joint demo (½ week, only when both projects are finished)
+Point `TRIBUTARY_MODEL_URL` at Sentinel's inference API (started from the Sentinel repo in its lightweight compose
+mode; see `docs/SENTINEL_INTEGRATION.md`). Run the contract suite against Sentinel; set Sentinel's limits in the
+scorer config. Joint demo: Tributary streams traffic, switches on a drift mode, and Sentinel's drift monitor fires
+and retrains. Save evidence in `results/joint-demo/`.
+**Acceptance:** the contract suite passes against both back ends; the joint demo is recorded. If Sentinel is not
+ready, skip this phase; nothing else changes.
+
+### C8b — Stretch (optional, at most one, only if memory allows; ADR first)
+(a) Run the pipeline stages on a local kind cluster with KEDA autoscaling on consumer lag; (b) schema evolution
+demo (v2 adds an optional field; old and new consumers coexist); (c) Kafka transactions for the Kafka-to-Kafka
+stages with a written comparison to the idempotent approach.
 
 ---
 
@@ -475,9 +509,11 @@ tributary/
 │   ├── generator/                # paysim.py (from Sentinel), accounts.py, scenarios.py, main.py
 │   ├── validator/  enricher/  scorer/  sink/  labels/
 │   ├── features/                 # pure feature functions (shared by stream + batch)
-│   ├── scoring/                  # sentinel client, breaker, rules, bisection
+│   ├── scoring/                  # model-service client, breaker, rules, bisection
+│   ├── model_service/            # FastAPI app + training (Sentinel-compatible API)
 │   ├── reliability/              # retry policy, retry consumer, dlq, replay CLI
 │   └── db/                       # models, alembic/
+├── models/                       # model.joblib + model_card.json
 ├── dbt/   airflow/dags/   chaos/   loadtest/
 ├── infra/prometheus/  infra/grafana/dashboards/  infra/toxiproxy/
 ├── tests/unit/  tests/integration/  tests/contract/  tests/e2e/
@@ -502,12 +538,13 @@ tributary/
 
 Target bullets (fill numbers only from `results/`):
 - Built a Kafka pipeline (Avro, Schema Registry) streaming PaySim transactions with per-account Redis features,
-  scored by Sentinel's model API, sustaining **X events/s at p95 Y ms** end-to-end on a single laptop.
+  scored through a pluggable model service (built-in model, or my Sentinel platform's API), sustaining
+  **X events/s at p95 Y ms** end-to-end on a single laptop.
 - Guaranteed effectively-once processing with idempotent sinks and feature updates, post-commit offsets,
   non-blocking retry topics and a DLQ with audited replay; **10 fault-injection scenarios** (crashes, duplicate
   storms, poison messages, model outage) pass with zero data loss.
-- Orchestrated dbt marts, data-quality tests and idempotent backfills with Airflow, exporting the training data
-  for Sentinel's retraining; stream/batch feature parity is enforced by tests.
+- Orchestrated dbt marts, data-quality tests and idempotent backfills with Airflow, exporting versioned training
+  datasets; stream/batch feature parity is enforced by tests.
 
 `docs/RESUME_EVIDENCE.md` maps every claim to a file. Nothing goes on the resume without an entry there.
 
@@ -516,9 +553,10 @@ Target bullets (fill numbers only from `results/`):
 ## 19. Phase kickoff prompts (copy/paste these)
 
 **Session start (first message in a new chat):**
-> Read `AGENTS.md`, `CLAUDE.md` and `docs/SENTINEL_INTEGRATION.md` fully. Summarise the project in 5 bullets,
-> list anything ambiguous or risky (especially memory and the Sentinel contract), ask your questions, then show me
-> the Phase C0 plan: files you will create, ADRs you will write, risks. Do not write code until I say "approved".
+> Read `AGENTS.md`, `CLAUDE.md` and `docs/SENTINEL_INTEGRATION.md` fully (the last one defines the API contract
+> our model service copies, and the optional Sentinel back end). Summarise the project in 5 bullets, list anything
+> ambiguous or risky (especially memory), ask your questions, then show me the Phase C0 plan: files you will
+> create, ADRs you will write, risks. Do not write code until I say "approved".
 
 **Each later phase:**
 > Start Phase C<N>. Re-read the C<N> section and acceptance criteria in `AGENTS.md`. Show the plan (files, tests,

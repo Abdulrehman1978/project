@@ -1,20 +1,27 @@
-# Sentinel Integration Contract
+# Model API Contract and Optional Sentinel Integration
 
-Tributary calls my other project, **Sentinel** (`github.com/Abdulrehman1978/sentinel`, local checkout `C:\sentinel`),
-to score transactions. This document is the contract between them. It was written from Sentinel's `main` branch on
+Tributary is **standalone**. It scores transactions through its own `model-service`, which implements the API
+described here. The API is copied from my other project, **Sentinel** (`github.com/Abdulrehman1978/sentinel`),
+so that setting `TRIBUTARY_MODEL_URL` to Sentinel's API (optional phase C8a) needs no code change.
+
+How to read this document:
+- §1–2 define the **contract Tributary's model service must implement** (required in every phase).
+- §3–6 apply only to the **optional Sentinel back end** (phase C8a). Nothing in phases C0–C7 may depend on them.
+
+The contract below was written from Sentinel's `main` branch on
 2026-12-07 (`services/inference-api/src/schemas.py`, `main.py`, `config.py`; `docker-compose.yml`;
 `services/traffic-simulator`).
 
-**Rule:** Tributary never edits Sentinel. If Sentinel changes in a way that affects this contract, update this file
-in a Tributary PR, add a contract test, and note it in the changelog at the bottom.
+**Rule:** Tributary never edits Sentinel. If Sentinel's API changes, update this file in a Tributary PR (the
+model service follows), extend the contract tests, and note it in the changelog at the bottom.
 
 ---
 
 ## 1. Endpoints Tributary uses
 
-Base URL: configurable as `TRIBUTARY_SENTINEL_URL`. Default for local development:
-`http://host.docker.internal:8000` (Sentinel's API published on the Windows host by its own compose stack).
-There is **no authentication** on the inference API.
+Base URL: `TRIBUTARY_MODEL_URL`. Default: `http://model-service:8000` (Tributary's own container on the compose
+network). Optional Sentinel back end: `http://host.docker.internal:8000` (Sentinel's API published on the Windows
+host by Sentinel's own compose stack). Neither has authentication on the prediction endpoints.
 
 | Method | Path | Use |
 |---|---|---|
@@ -27,7 +34,7 @@ There is **no authentication** on the inference API.
 ### 1.1 Request: `TransactionInput` (Pydantic, `extra="forbid"`)
 ```json
 {
-  "step": 1,                       // int, >= 1  (PaySim hour, 1..743)
+  "step": 1,                       // int, >= 1 only; NO upper bound is enforced (see note below)
   "type": "TRANSFER",              // one of CASH_IN, CASH_OUT, DEBIT, PAYMENT, TRANSFER
   "amount": 181.0,                 // float, >= 0
   "nameOrig": "C1000042",          // str, length 1..64
@@ -37,6 +44,11 @@ There is **no authentication** on the inference API.
 }
 ```
 **Send exactly these seven fields.** Any extra field (`transaction_id`, features, …) is rejected with 422.
+
+**Note on `step`:** PaySim steps run 1..743, but Sentinel's schema only checks `step >= 1` (`Field(ge=1)`); a step
+of 744 or more is accepted. Tributary's model service copies the API exactly, so it also enforces only `>= 1`.
+The 1..743 range is a **Tributary business rule**, enforced earlier by the validator (`AGENTS.md` §8.2), so an
+out-of-range step goes to the DLQ and never reaches either back end.
 
 Batch body: `{"transactions": [TransactionInput, ...]}` with 1 ≤ length ≤ `max_batch_size`.
 
@@ -74,6 +86,9 @@ back **in request order**. Map them back to `transaction_id` by position, and as
 
 ## 2. Limits you must design around
 
+Tributary's model service implements the same limits with the same defaults (configurable), so the pipeline
+behaves the same against either back end.
+
 | Setting (Sentinel env) | Default | Consequence for Tributary |
 |---|---|---|
 | `SENTINEL_RATE_LIMIT` | `200/minute` per client IP | **About 3.3 requests/s.** Single-item scoring caps throughput near 3 tx/s. Use the batch endpoint: 200 req/min × 200 tx ≈ 40,000 tx/min (~660 tx/s) ceiling. |
@@ -88,7 +103,7 @@ Report throughput both with the default limit and with the raised one, and say w
 
 ---
 
-## 3. Running Sentinel for Tributary (lightweight mode, no Kubernetes)
+## 3. Optional (C8a): running Sentinel as the back end (lightweight mode, no Kubernetes)
 
 Sentinel has a small Docker Compose stack: `postgres` (5432), `minio` (9000/9001), `mlflow` (5000),
 `inference-api` (8000). About 1.5 GB RAM in total.
@@ -100,8 +115,9 @@ From `C:\sentinel` (in WSL, with Sentinel's `.env` filled in):
 3. Check: `curl http://localhost:8000/readyz` returns 200, and `curl http://localhost:8000/v1/model` shows the
    model.
 
-Tributary's `sentinel` compose profile (or `make sentinel-up`) should wrap these steps. It must refuse to start if
-Sentinel's kind cluster container (`sentinel-control-plane`) is running, to protect RAM.
+A `make sentinel-check` target in Tributary may verify `/readyz` and `/v1/model` before switching the back end.
+It must refuse if Sentinel's kind cluster container (`sentinel-control-plane`) is running, to protect RAM.
+Sentinel is started from its own repo, never from Tributary's compose.
 
 **Never run Sentinel's kind cluster and Tributary at the same time** (the cluster alone peaks at ~6.7 GiB).
 
@@ -119,7 +135,7 @@ Airflow 8080, Toxiproxy 8474, generator control API 8100, service metrics 8101�
 
 ---
 
-## 4. What Sentinel does with Tributary's traffic (free integration)
+## 4. Optional (C8a): what Sentinel does with Tributary's traffic
 
 - Every prediction is written asynchronously to Sentinel's `prediction_logs` table (raw features, score, model
   version, timestamp).
@@ -136,12 +152,12 @@ Sentinel propagates the W3C `traceparent` header and logs the trace id. Send a `
 
 ---
 
-## 5. Reusing Sentinel's PaySim generator
+## 5. The PaySim generator (one-time copy, no runtime dependency)
 
-Source: Sentinel `services/traffic-simulator/traffic_simulator/generator.py` (`TransactionGenerator`,
-`DriftState`, `GeneratedTransaction`). Sentinel's `pyproject.toml` has `package = false`, so it cannot be
-installed as a library. **Copy** the file into `src/tributary/generator/paysim.py` with a header noting the source
-commit, and add a test that the same seed gives the same first 100 payloads as the original logic.
+A reference copy of Sentinel's generator is in this repo: `docs/reference/sentinel_paysim_generator.py`
+(`TransactionGenerator`, `DriftState`, `GeneratedTransaction`). In phase C1, copy it into
+`src/tributary/generator/paysim.py`, keep the attribution header, and add a test that the same seed gives the same
+first 100 payloads as the reference copy. Tributary owns the code from then on.
 
 Known properties to change in Tributary (see `AGENTS.md` §8.1):
 - `nameOrig`/`nameDest` are uniform over ~1M IDs → add an account pool so accounts repeat.
@@ -151,7 +167,7 @@ Known properties to change in Tributary (see `AGENTS.md` §8.1):
 
 ---
 
-## 6. Training data hand-off to Sentinel
+## 6. Optional (C8a): training data hand-off to Sentinel
 
 Sentinel trains on PaySim CSV (`data/raw/paysim.csv`, DVC-tracked) with stateless features only
 (`pipelines/features/engineering.py`: amount, log amount, balances, ratios, zero-balance flags, hour of day,
@@ -164,3 +180,6 @@ it as a request.
 
 ## Changelog
 - 2026-12-07: initial contract from Sentinel `main` @ `caaf279`.
+- 2026-12-07: Tributary made standalone; this document is now the model-service contract, with Sentinel optional.
+- 2026-12-07 (C0): corrected `step`: Sentinel enforces only `>= 1`, not 1..743. The upper bound is Tributary's
+  validator rule.

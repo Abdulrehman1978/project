@@ -1,0 +1,117 @@
+{
+  "label": "idle-core",
+  "measured_at": "20261207T114539Z",
+  "command": "scripts/measure_memory.py --label idle-core --samples 6 --interval 10",
+  "git_commit": "02cd7ea81eb7990a674753c400d1bfb036517c08",
+  "git_dirty": true,
+  "sample_interval_seconds": 10.0,
+  "hardware": {
+    "cpu_model": "AMD Ryzen 5 7530U with Radeon Graphics",
+    "logical_cpus_visible": 4,
+    "os_mem_total_mib": 9947.1,
+    "kernel": "6.6.114.1-microsoft-standard-WSL2",
+    "docker_server_version": "29.9.3",
+    "docker_vm_mem_total_bytes": "10430316544",
+    "docker_vm_cpus": "4"
+  },
+  "images": {
+    "tributary-kafka": "apache/kafka:4.4.0",
+    "tributary-postgres": "postgres:16.16-alpine",
+    "tributary-redis": "redis:7.4.12-alpine",
+    "tributary-schema-registry": "confluentinc/cp-schema-registry:8.4.1"
+  },
+  "summary": {
+    "containers": {
+      "tributary-kafka": {
+        "mem_mean_mib": 419.6,
+        "mem_max_mib": 423.7,
+        "limit_mib": 1024.0,
+        "cpu_mean_percent": 2.06,
+        "samples": 6
+      },
+      "tributary-postgres": {
+        "mem_mean_mib": 33.4,
+        "mem_max_mib": 33.5,
+        "limit_mib": 512.0,
+        "cpu_mean_percent": 0.0,
+        "samples": 6
+      },
+      "tributary-redis": {
+        "mem_mean_mib": 4.4,
+        "mem_max_mib": 4.4,
+        "limit_mib": 256.0,
+        "cpu_mean_percent": 0.39,
+        "samples": 6
+      },
+      "tributary-schema-registry": {
+        "mem_mean_mib": 322.6,
+        "mem_max_mib": 323.2,
+        "limit_mib": 512.0,
+        "cpu_mean_percent": 0.88,
+        "samples": 6
+      }
+    },
+    "total_mem_mean_mib": 780.0,
+    "total_mem_max_mib": 784.6,
+    "total_limit_mib": 2304.0,
+    "budget_mib": 2861.0,
+    "within_budget": true,
+    "rounds": 6
+  },
+  "raw": [
+    {
+      "taken_at": "2026-12-07T11:44:35.662752+00:00",
+      "lines": [
+        "{\"BlockIO\":\"381kB / 152kB\",\"CPUPerc\":\"1.22%\",\"Container\":\"82a660a1bd4f50b237da2d73ba954249335a805cdb6afa1428dc4b7d7dc76e7e\",\"ID\":\"82a660a1bd4f\",\"MemPerc\":\"62.72%\",\"MemUsage\":\"321.1MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"57kB / 42.8kB\",\"PIDs\":\"35\"}",
+        "{\"BlockIO\":\"1.01MB / 8.19kB\",\"CPUPerc\":\"0.41%\",\"Container\":\"6605c824441e3271ee0bd4f2828b3df464c9154bb33fcb7f1d8815388c1212d5\",\"ID\":\"6605c824441e\",\"MemPerc\":\"1.70%\",\"MemUsage\":\"4.355MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"2.2kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.29MB / 63.4MB\",\"CPUPerc\":\"0.00%\",\"Container\":\"18b7d295fca2fcfa45847ef4e64554b8e05e6b698124566f2f425352d5b3a7f6\",\"ID\":\"18b7d295fca2\",\"MemPerc\":\"6.54%\",\"MemUsage\":\"33.48MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"1.57kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.42MB / 4.6MB\",\"CPUPerc\":\"3.00%\",\"Container\":\"d8b4fd9b4ce59cc1208b071baa97a354e5103164d7929c0f9cce4c629d190192\",\"ID\":\"d8b4fd9b4ce5\",\"MemPerc\":\"40.46%\",\"MemUsage\":\"414.3MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"132kB / 164kB\",\"PIDs\":\"107\"}"
+      ]
+    },
+    {
+      "taken_at": "2026-12-07T11:44:50.733913+00:00",
+      "lines": [
+        "{\"BlockIO\":\"381kB / 160kB\",\"CPUPerc\":\"0.62%\",\"Container\":\"82a660a1bd4f50b237da2d73ba954249335a805cdb6afa1428dc4b7d7dc76e7e\",\"ID\":\"82a660a1bd4f\",\"MemPerc\":\"63.00%\",\"MemUsage\":\"322.5MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"61.4kB / 47.4kB\",\"PIDs\":\"35\"}",
+        "{\"BlockIO\":\"1.01MB / 8.19kB\",\"CPUPerc\":\"0.34%\",\"Container\":\"6605c824441e3271ee0bd4f2828b3df464c9154bb33fcb7f1d8815388c1212d5\",\"ID\":\"6605c824441e\",\"MemPerc\":\"1.70%\",\"MemUsage\":\"4.355MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"2.2kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.29MB / 63.4MB\",\"CPUPerc\":\"0.00%\",\"Container\":\"18b7d295fca2fcfa45847ef4e64554b8e05e6b698124566f2f425352d5b3a7f6\",\"ID\":\"18b7d295fca2\",\"MemPerc\":\"6.53%\",\"MemUsage\":\"33.45MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"1.57kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.42MB / 4.72MB\",\"CPUPerc\":\"2.03%\",\"Container\":\"d8b4fd9b4ce59cc1208b071baa97a354e5103164d7929c0f9cce4c629d190192\",\"ID\":\"d8b4fd9b4ce5\",\"MemPerc\":\"40.57%\",\"MemUsage\":\"415.4MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"137kB / 168kB\",\"PIDs\":\"107\"}"
+      ]
+    },
+    {
+      "taken_at": "2026-12-07T11:45:03.803594+00:00",
+      "lines": [
+        "{\"BlockIO\":\"590kB / 168kB\",\"CPUPerc\":\"0.68%\",\"Container\":\"82a660a1bd4f50b237da2d73ba954249335a805cdb6afa1428dc4b7d7dc76e7e\",\"ID\":\"82a660a1bd4f\",\"MemPerc\":\"63.05%\",\"MemUsage\":\"322.8MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"65.2kB / 51.2kB\",\"PIDs\":\"35\"}",
+        "{\"BlockIO\":\"1.01MB / 8.19kB\",\"CPUPerc\":\"0.45%\",\"Container\":\"6605c824441e3271ee0bd4f2828b3df464c9154bb33fcb7f1d8815388c1212d5\",\"ID\":\"6605c824441e\",\"MemPerc\":\"1.70%\",\"MemUsage\":\"4.355MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"2.2kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.29MB / 63.4MB\",\"CPUPerc\":\"0.01%\",\"Container\":\"18b7d295fca2fcfa45847ef4e64554b8e05e6b698124566f2f425352d5b3a7f6\",\"ID\":\"18b7d295fca2\",\"MemPerc\":\"6.53%\",\"MemUsage\":\"33.43MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"1.57kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.42MB / 4.89MB\",\"CPUPerc\":\"2.18%\",\"Container\":\"d8b4fd9b4ce59cc1208b071baa97a354e5103164d7929c0f9cce4c629d190192\",\"ID\":\"d8b4fd9b4ce5\",\"MemPerc\":\"40.73%\",\"MemUsage\":\"417.1MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"141kB / 173kB\",\"PIDs\":\"107\"}"
+      ]
+    },
+    {
+      "taken_at": "2026-12-07T11:45:15.124369+00:00",
+      "lines": [
+        "{\"BlockIO\":\"741kB / 168kB\",\"CPUPerc\":\"1.17%\",\"Container\":\"82a660a1bd4f50b237da2d73ba954249335a805cdb6afa1428dc4b7d7dc76e7e\",\"ID\":\"82a660a1bd4f\",\"MemPerc\":\"63.10%\",\"MemUsage\":\"323.1MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"68.7kB / 54.9kB\",\"PIDs\":\"35\"}",
+        "{\"BlockIO\":\"1.01MB / 8.19kB\",\"CPUPerc\":\"0.38%\",\"Container\":\"6605c824441e3271ee0bd4f2828b3df464c9154bb33fcb7f1d8815388c1212d5\",\"ID\":\"6605c824441e\",\"MemPerc\":\"1.70%\",\"MemUsage\":\"4.355MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"2.2kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.29MB / 63.4MB\",\"CPUPerc\":\"0.00%\",\"Container\":\"18b7d295fca2fcfa45847ef4e64554b8e05e6b698124566f2f425352d5b3a7f6\",\"ID\":\"18b7d295fca2\",\"MemPerc\":\"6.52%\",\"MemUsage\":\"33.38MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"1.57kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.42MB / 4.97MB\",\"CPUPerc\":\"1.46%\",\"Container\":\"d8b4fd9b4ce59cc1208b071baa97a354e5103164d7929c0f9cce4c629d190192\",\"ID\":\"d8b4fd9b4ce5\",\"MemPerc\":\"41.37%\",\"MemUsage\":\"423.6MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"144kB / 176kB\",\"PIDs\":\"107\"}"
+      ]
+    },
+    {
+      "taken_at": "2026-12-07T11:45:27.266584+00:00",
+      "lines": [
+        "{\"BlockIO\":\"741kB / 176kB\",\"CPUPerc\":\"0.59%\",\"Container\":\"82a660a1bd4f50b237da2d73ba954249335a805cdb6afa1428dc4b7d7dc76e7e\",\"ID\":\"82a660a1bd4f\",\"MemPerc\":\"63.11%\",\"MemUsage\":\"323.1MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"72.7kB / 58.9kB\",\"PIDs\":\"35\"}",
+        "{\"BlockIO\":\"1.01MB / 8.19kB\",\"CPUPerc\":\"0.38%\",\"Container\":\"6605c824441e3271ee0bd4f2828b3df464c9154bb33fcb7f1d8815388c1212d5\",\"ID\":\"6605c824441e\",\"MemPerc\":\"1.70%\",\"MemUsage\":\"4.355MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"2.2kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.29MB / 63.4MB\",\"CPUPerc\":\"0.00%\",\"Container\":\"18b7d295fca2fcfa45847ef4e64554b8e05e6b698124566f2f425352d5b3a7f6\",\"ID\":\"18b7d295fca2\",\"MemPerc\":\"6.51%\",\"MemUsage\":\"33.35MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"1.57kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.42MB / 5.13MB\",\"CPUPerc\":\"1.71%\",\"Container\":\"d8b4fd9b4ce59cc1208b071baa97a354e5103164d7929c0f9cce4c629d190192\",\"ID\":\"d8b4fd9b4ce5\",\"MemPerc\":\"41.37%\",\"MemUsage\":\"423.6MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"148kB / 179kB\",\"PIDs\":\"107\"}"
+      ]
+    },
+    {
+      "taken_at": "2026-12-07T11:45:39.174837+00:00",
+      "lines": [
+        "{\"BlockIO\":\"741kB / 184kB\",\"CPUPerc\":\"1.01%\",\"Container\":\"82a660a1bd4f50b237da2d73ba954249335a805cdb6afa1428dc4b7d7dc76e7e\",\"ID\":\"82a660a1bd4f\",\"MemPerc\":\"63.13%\",\"MemUsage\":\"323.2MiB / 512MiB\",\"Name\":\"tributary-schema-registry\",\"NetIO\":\"76.5kB / 62.8kB\",\"PIDs\":\"35\"}",
+        "{\"BlockIO\":\"1.01MB / 8.19kB\",\"CPUPerc\":\"0.37%\",\"Container\":\"6605c824441e3271ee0bd4f2828b3df464c9154bb33fcb7f1d8815388c1212d5\",\"ID\":\"6605c824441e\",\"MemPerc\":\"1.70%\",\"MemUsage\":\"4.355MiB / 256MiB\",\"Name\":\"tributary-redis\",\"NetIO\":\"2.2kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.29MB / 63.4MB\",\"CPUPerc\":\"0.00%\",\"Container\":\"18b7d295fca2fcfa45847ef4e64554b8e05e6b698124566f2f425352d5b3a7f6\",\"ID\":\"18b7d295fca2\",\"MemPerc\":\"6.51%\",\"MemUsage\":\"33.31MiB / 512MiB\",\"Name\":\"tributary-postgres\",\"NetIO\":\"1.57kB / 126B\",\"PIDs\":\"6\"}",
+        "{\"BlockIO\":\"1.42MB / 5.27MB\",\"CPUPerc\":\"1.98%\",\"Container\":\"d8b4fd9b4ce59cc1208b071baa97a354e5103164d7929c0f9cce4c629d190192\",\"ID\":\"d8b4fd9b4ce5\",\"MemPerc\":\"41.38%\",\"MemUsage\":\"423.7MiB / 1GiB\",\"Name\":\"tributary-kafka\",\"NetIO\":\"152kB / 183kB\",\"PIDs\":\"107\"}"
+      ]
+    }
+  ]
+}
