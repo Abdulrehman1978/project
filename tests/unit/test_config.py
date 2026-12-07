@@ -69,6 +69,15 @@ def test_port_range_enforced(port: int) -> None:
         make(postgres_port=port)
 
 
+def test_stage_defaults_and_sqlalchemy_url() -> None:
+    s = make(postgres_password="pw")  # noqa: S106 - test value
+    assert s.scorer_batch_size == 100 and s.poll_timeout_seconds == 0.2
+    assert s.model_max_request_bytes == 65_536
+    assert s.sqlalchemy_url() == "postgresql+psycopg://tributary:pw@localhost:5433/tributary"
+    with pytest.raises(ValidationError):
+        make(scorer_batch_size=501)
+
+
 def test_password_hidden_in_repr_and_encoded_in_dsn() -> None:
     s = make(postgres_password="p@ss:w/rd")  # noqa: S106 - test value, not a real secret
     assert "p@ss" not in repr(s)

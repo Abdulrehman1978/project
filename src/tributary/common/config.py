@@ -47,6 +47,16 @@ class Settings(BaseSettings):
     model_url: str = Field(default="http://model-service:8000", min_length=1)
     model_backend: ModelBackend = Field(default="tributary")
     model_timeout_seconds: float = Field(default=6.0)
+    # The model API rejects bodies over 64 KB with 413 (docs/SENTINEL_INTEGRATION.md section 2).
+    model_max_request_bytes: int = Field(default=65_536, ge=1024)
+
+    # Stage loop (AGENTS.md section 8.4: scorer micro-batch N=100, T=200 ms).
+    scorer_batch_size: int = Field(default=100, ge=1, le=500)
+    stage_batch_size: int = Field(default=500, ge=1, le=10_000)
+    poll_timeout_seconds: float = Field(default=0.2, gt=0, le=10)
+
+    schema_dir: str = Field(default="schemas", min_length=1)
+    heartbeat_file: str | None = Field(default=None)
 
     log_level: str = Field(default="INFO")
 
@@ -80,3 +90,7 @@ class Settings(BaseSettings):
             f"postgresql://{user}:{password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
+
+    def sqlalchemy_url(self) -> str:
+        """Same as `postgres_dsn()` but selecting SQLAlchemy's psycopg (v3) driver."""
+        return "postgresql+psycopg://" + self.postgres_dsn().removeprefix("postgresql://")

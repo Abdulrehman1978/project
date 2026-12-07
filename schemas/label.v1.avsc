@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "Label",
+  "namespace": "tributary",
+  "doc": "Delayed ground-truth label for a transaction (AGENTS.md section 6.1).",
+  "fields": [
+    {"name": "transaction_id", "type": "string"},
+    {"name": "is_fraud", "type": "boolean"},
+    {"name": "labelled_at", "type": {"type": "long", "logicalType": "timestamp-millis"}}
+  ]
+}

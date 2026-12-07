@@ -1,0 +1,40 @@
+{
+  "type": "record",
+  "name": "ScoredTransaction",
+  "namespace": "tributary",
+  "doc": "An enriched transaction plus its fraud score (tx.scored). The embedded Transaction must stay identical to transaction.v1.avsc (unit-tested).",
+  "fields": [
+    {
+      "name": "transaction",
+      "type": {
+        "type": "record",
+        "name": "Transaction",
+        "namespace": "tributary",
+        "doc": "A PaySim-style transaction (AGENTS.md section 6.1). The label is NOT here; it arrives later on tx.labels.",
+        "fields": [
+          {"name": "transaction_id", "type": "string", "doc": "UUID v4; idempotency key for the whole pipeline"},
+          {"name": "event_time", "type": {"type": "long", "logicalType": "timestamp-millis"}, "doc": "When the transaction happened"},
+          {"name": "produced_at", "type": {"type": "long", "logicalType": "timestamp-millis"}, "doc": "When the generator sent it"},
+          {"name": "step", "type": "int", "doc": "PaySim hour step, 1..743"},
+          {"name": "type", "type": "string", "doc": "CASH_IN, CASH_OUT, DEBIT, PAYMENT, TRANSFER. A string, not an enum, so unknown types reach the validator"},
+          {"name": "amount", "type": "double"},
+          {"name": "nameOrig", "type": "string"},
+          {"name": "oldbalanceOrg", "type": "double"},
+          {"name": "nameDest", "type": "string"},
+          {"name": "oldbalanceDest", "type": "double"},
+          {"name": "schema_version", "type": "int", "default": 1}
+        ]
+      }
+    },
+    {"name": "features", "type": {"type": "map", "values": ["null", "double"]}},
+    {"name": "features_version", "type": "string"},
+    {"name": "enriched_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "fraud_probability", "type": "double"},
+    {"name": "decision", "type": "string", "doc": "FRAUD or LEGITIMATE"},
+    {"name": "threshold", "type": "double", "doc": "Operating threshold reported by the model API"},
+    {"name": "scored_by", "type": "string", "doc": "model or rules (rules fallback arrives in C3)"},
+    {"name": "model_backend", "type": "string", "doc": "tributary or sentinel"},
+    {"name": "model_version", "type": "string"},
+    {"name": "scored_at", "type": {"type": "long", "logicalType": "timestamp-millis"}}
+  ]
+}
