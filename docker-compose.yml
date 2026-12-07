@@ -1,5 +1,6 @@
 # Tributary local stack. Profiles (AGENTS.md section 14):
-#   core     kafka, schema-registry, redis, postgres   (model-service + pipeline services join in C1)
+#   core     kafka, schema-registry, redis, postgres, init, migrate, model-service, generator,
+#            validator, enricher, scorer, sink, label-sink
 #   batch    airflow (C4), obs prometheus/grafana/exporters (C5), faults toxiproxy (C6) - ADR-0004
 # Sentinel is never part of this file; it is an optional back end started from its own repo (C8a).
 # Every container has a mem_limit; the core budget is 3 GB (measured by `make mem`).
@@ -16,6 +17,38 @@ x-common: &common
     options:
       max-size: "10m"
       max-file: "3"
+
+# Tributary's own Python services: one image (Dockerfile, ADR-0008), non-root, read-only root
+# filesystem with a small /tmp for the heartbeat file.
+x-app: &app
+  <<: *common
+  image: tributary:dev
+  build:
+    context: .
+  profiles: [core]
+  user: "10001:10001"
+  read_only: true
+  tmpfs:
+    - /tmp:size=16m
+  mem_limit: 192m
+  environment:
+    TRIBUTARY_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    TRIBUTARY_SCHEMA_REGISTRY_URL: http://schema-registry:8081
+    TRIBUTARY_POSTGRES_HOST: postgres
+    TRIBUTARY_POSTGRES_PORT: "5432"
+    TRIBUTARY_POSTGRES_DB: ${TRIBUTARY_POSTGRES_DB:-tributary}
+    TRIBUTARY_POSTGRES_USER: ${TRIBUTARY_POSTGRES_USER:-tributary}
+    TRIBUTARY_POSTGRES_PASSWORD: ${TRIBUTARY_POSTGRES_PASSWORD:?set TRIBUTARY_POSTGRES_PASSWORD in .env (copy .env.example)}
+    TRIBUTARY_MODEL_URL: ${TRIBUTARY_MODEL_URL:-http://model-service:8000}
+    TRIBUTARY_MODEL_BACKEND: ${TRIBUTARY_MODEL_BACKEND:-tributary}
+    TRIBUTARY_LOG_LEVEL: ${TRIBUTARY_LOG_LEVEL:-INFO}
+
+# Pipeline stages start after topics/schemas exist (init) and are healthy while their loop runs.
+x-stage: &stage
+  <<: *app
+  depends_on:
+    init:
+      condition: service_completed_successfully
 
 services:
   kafka:
@@ -150,6 +183,116 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  # -- one-shot setup ------------------------------------------------------------------------------
+
+  init:
+    <<: *app
+    container_name: tributary-init
+    command: ["init"]
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      kafka:
+        condition: service_healthy
+      schema-registry:
+        condition: service_healthy
+
+  migrate:
+    <<: *app
+    container_name: tributary-migrate
+    command: ["db", "upgrade"]
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # -- model API (Sentinel-compatible) -------------------------------------------------------------
+
+  model-service:
+    <<: *app
+    container_name: tributary-model-service
+    hostname: model-service
+    command: ["model-service"]
+    mem_limit: 384m
+    ports:
+      - "127.0.0.1:8010:8000" # host access for contract tests; 8000 is Sentinel's
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/readyz', timeout=3).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # -- traffic -------------------------------------------------------------------------------------
+
+  generator:
+    <<: *stage
+    container_name: tributary-generator
+    # Starts paused (rate 0); drive it through the control API, e.g.
+    # curl -X POST localhost:8100/control -H 'content-type: application/json' -d '{"rate": 50}'
+    command: ["generator", "serve", "--rate", "0", "--port", "8100"]
+    ports:
+      - "127.0.0.1:8100:8100"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://localhost:8100/healthz', timeout=3).status == 200 else 1)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # -- pipeline stages -----------------------------------------------------------------------------
+
+  validator:
+    <<: *stage
+    container_name: tributary-validator
+    command: ["validator"]
+
+  enricher:
+    <<: *stage
+    container_name: tributary-enricher
+    command: ["enricher"]
+
+  scorer:
+    <<: *stage
+    container_name: tributary-scorer
+    command: ["scorer"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      model-service:
+        condition: service_healthy
+
+  sink:
+    <<: *stage
+    container_name: tributary-sink
+    command: ["sink"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+
+  label-sink:
+    <<: *stage
+    container_name: tributary-label-sink
+    command: ["label-sink"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   kafka-data:
