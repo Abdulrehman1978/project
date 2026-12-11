@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" height="320" role="img" aria-label="Tributary: Event-Driven Fraud Scoring Pipeline Hero">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0e14"/>
+      <stop offset="50%" stop-color="#0d1520"/>
+      <stop offset="100%" stop-color="#091018"/>
+    </linearGradient>
+    <linearGradient id="accentCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="streamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.1"/>
+      <stop offset="50%" stop-color="#00e5ff" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.2"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.6" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <style>
+    .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 800; fill: #f8fafc; letter-spacing: 2px; }
+    .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 500; fill: #94a3b8; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .badge-text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; font-weight: 600; fill: #e2e8f0; }
+    .metric-val { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 20px; font-weight: 700; fill: #00e5ff; }
+    .metric-lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11px; fill: #94a3b8; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.4; r: 4; }
+      50% { opacity: 1; r: 6; }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -48; }
+    }
+    .pulse { animation: pulseDot 2.2s ease-in-out infinite; }
+    .flow-line { stroke-dasharray: 8 8; animation: dashFlow 1.4s linear infinite; }
+  </style>
+
+  <!-- Background & Grid -->
+  <rect width="1200" height="320" rx="14" fill="url(#bgGrad)" stroke="#1e293b" stroke-width="1.5"/>
+  <rect width="1200" height="320" rx="14" fill="url(#grid)"/>
+
+  <!-- Top Accent Bar -->
+  <rect x="0" y="0" width="1200" height="4" rx="2" fill="url(#accentCyan)"/>
+
+  <!-- Animated Tributary Stream Lines (Right side visual) -->
+  <g opacity="0.85">
+    <path id="stream1" d="M 680 78 C 760 78, 790 155, 880 155 L 1140 155" fill="none" stroke="#00e5ff" stroke-width="2" stroke-opacity="0.35"/>
+    <path id="stream2" d="M 660 155 L 1140 155" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-opacity="0.45"/>
+    <path id="stream3" d="M 680 232 C 760 232, 790 155, 880 155 L 1140 155" fill="none" stroke="#10b981" stroke-width="2" stroke-opacity="0.35"/>
+
+    <path d="M 680 78 C 760 78, 790 155, 880 155 L 1140 155" fill="none" stroke="#00e5ff" stroke-width="2" class="flow-line"/>
+    <path d="M 660 155 L 1140 155" fill="none" stroke="#38bdf8" stroke-width="2.5" class="flow-line"/>
+    <path d="M 680 232 C 760 232, 790 155, 880 155 L 1140 155" fill="none" stroke="#10b981" stroke-width="2" class="flow-line"/>
+
+    <!-- Animated event packets -->
+    <circle r="4.5" fill="#00e5ff" filter="url(#glow)">
+      <animateMotion dur="2.6s" repeatCount="indefinite" path="M 680 78 C 760 78, 790 155, 880 155 L 1140 155"/>
+    </circle>
+    <circle r="4.5" fill="#60a5fa" filter="url(#glow)">
+      <animateMotion dur="2.1s" repeatCount="indefinite" begin="0.5s" path="M 660 155 L 1140 155"/>
+    </circle>
+    <circle r="4.5" fill="#10b981" filter="url(#glow)">
+      <animateMotion dur="2.9s" repeatCount="indefinite" begin="1.1s" path="M 680 232 C 760 232, 790 155, 880 155 L 1140 155"/>
+    </circle>
+
+    <!-- Node pills on right -->
+    <rect x="640" y="64" width="94" height="28" rx="6" fill="#0f172a" stroke="#00e5ff" stroke-width="1.2"/>
+    <text x="687" y="82" text-anchor="middle" class="mono" font-size="11" fill="#00e5ff">tx.raw</text>
+
+    <rect x="630" y="141" width="104" height="28" rx="6" fill="#0f172a" stroke="#3b82f6" stroke-width="1.2"/>
+    <text x="682" y="159" text-anchor="middle" class="mono" font-size="11" fill="#60a5fa">tx.enriched</text>
+
+    <rect x="640" y="218" width="94" height="28" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+    <text x="687" y="236" text-anchor="middle" class="mono" font-size="11" fill="#34d399">tx.scored</text>
+
+    <!-- Converged Postgres Sink -->
+    <rect x="990" y="125" width="155" height="60" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.8" filter="url(#glow)"/>
+    <text x="1067" y="151" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#f8fafc">POSTGRES :5433</text>
+    <text x="1067" y="170" text-anchor="middle" class="mono" font-size="10" fill="#34d399">Idempotent Sink</text>
+  </g>
+
+  <!-- Left Content -->
+  <g transform="translate(48, 52)">
+    <!-- Status pill -->
+    <rect x="0" y="0" width="235" height="26" rx="13" fill="#0f2922" stroke="#10b981" stroke-width="1"/>
+    <circle cx="16" cy="13" r="4" fill="#10b981" class="pulse"/>
+    <text x="28" y="17" class="mono" font-size="11" font-weight="600" fill="#34d399">PHASE C1 · HAPPY PATH VERIFIED</text>
+
+    <!-- Title -->
+    <text x="0" y="76" class="title" font-size="46">TRIBUTARY</text>
+    <text x="2" y="106" class="subtitle" font-size="16">Event-Driven Fraud Scoring &amp; Streaming ML Pipeline on Kafka + Avro</text>
+
+    <!-- Metrics Row -->
+    <g transform="translate(0, 138)">
+      <rect x="0" y="0" width="165" height="66" rx="8" fill="#111827" stroke="#1f2937" stroke-width="1.2"/>
+      <text x="14" y="29" class="metric-val">10,000 / 10k</text>
+      <text x="14" y="49" class="metric-lbl">PaySim E2E Verified</text>
+
+      <rect x="180" y="0" width="150" height="66" rx="8" fill="#111827" stroke="#1f2937" stroke-width="1.2"/>
+      <text x="194" y="29" class="metric-val" fill="#38bdf8">&lt; 3 GB RAM</text>
+      <text x="194" y="49" class="metric-lbl">Core Stack Budget</text>
+
+      <rect x="345" y="0" width="150" height="66" rx="8" fill="#111827" stroke="#1f2937" stroke-width="1.2"/>
+      <text x="359" y="29" class="metric-val" fill="#34d399">4 Avro + 8 ADR</text>
+      <text x="359" y="49" class="metric-lbl">Strict Schema Contracts</text>
+    </g>
+  </g>
+</svg>
